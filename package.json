@@ -1,0 +1,16 @@
+{
+  "name": "radix-firefox-connector",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "prepare:upstream": "bash scripts/prepare-upstream.sh",
+    "prepare:firefox": "bash scripts/prepare-firefox.sh",
+    "build:firefox": "bash scripts/build-firefox.sh",
+    "test:upstream": "cd .work/firefox && node node_modules/vitest/vitest.mjs run --maxWorkers=2"
+  },
+  "devDependencies": {
+    "jsdom": "25.0.1"
+  }
+}

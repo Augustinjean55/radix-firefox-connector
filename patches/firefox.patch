@@ -1,0 +1,2994 @@
+diff --git a/.npmrc b/.npmrc
+new file mode 100644
+index 0000000..521a9f7
+--- /dev/null
++++ b/.npmrc
+@@ -0,0 +1 @@
++legacy-peer-deps=true
+diff --git a/package.json b/package.json
+index 0f132bc..0b8facc 100644
+--- a/package.json
++++ b/package.json
+@@ -30,46 +30,39 @@
+   "dependencies": {
+     "@emotion/react": "^11.14.0",
+     "@emotion/styled": "^11.14.1",
+-    "@ledgerhq/hw-transport-webhid": "^6.27.19",
+     "@mui/material": "^5.14.0",
+     "@noble/curves": "^1.4.0",
+     "@radixdlt/babylon-gateway-api-sdk": "^1.2.7",
+     "@radixdlt/radix-connect-webrtc": "1.2.2-csp.1",
+     "@radixdlt/radix-dapp-toolkit": "2.2.0-dev.10",
+     "@stitches/react": "^1.2.8",
+-    "@trpc/client": "^10.45.2",
+-    "@trpc/server": "^10.45.2",
+-    "bip32": "^2.0.0",
+-    "bip39": "^3.1.0",
++    "@trpc/client": "10.45.3",
++    "@trpc/server": "10.45.3",
+     "blakejs": "^1.2.1",
+     "buffer": "^6.0.3",
+-    "ed25519-hd-key": "^1.3.0",
+-    "elliptic": "^6.5.4",
+     "lodash.chunk": "^4.2.0",
+     "loglevel": "^1.8.0",
+     "neverthrow": "^6.0.0",
+     "react": "^18.2.0",
+     "react-dom": "^18.2.0",
+     "react-qr-code": "^2.0.8",
+-    "react-router-dom": "^6.21.0",
+-    "react-use": "^17.4.0",
++    "react-router-dom": "7.18.7",
+     "rxjs": "^7.8.1",
+     "trpc-chrome": "^1.0.0",
+     "tslog": "4.8.0",
+-    "valibot": "0.42.1",
+-    "zod": "^3.19.1"
++    "uuid": "11.1.1",
++    "valibot": "1.6.0",
++    "zod": "4.6.7"
+   },
+   "devDependencies": {
+     "@babel/preset-env": "^7.22.7",
+     "@babel/preset-typescript": "^7.18.6",
+     "@commitlint/cli": "^17.3.0",
+     "@commitlint/config-conventional": "^17.3.0",
+-    "@crxjs/vite-plugin": "^2.0.0-beta.28",
++    "@crxjs/vite-plugin": "3.0.0",
+     "@esbuild-plugins/node-globals-polyfill": "^0.2.3",
+     "@esbuild-plugins/node-modules-polyfill": "^0.2.2",
+-    "@owlcode/semantic-release-chrome": "1.0.1",
+-    "@saithodev/semantic-release-backmerge": "^3.2.1",
+-    "@semantic-release/exec": "^6.0.3",
++    "@ledgerhq/hw-transport-webhid": "^6.27.19",
+     "@types/chai": "^4.3.3",
+     "@types/chrome": "^0.0.241",
+     "@types/elliptic": "^6.4.14",
+@@ -79,12 +72,16 @@
+     "@types/w3c-web-hid": "^1.0.3",
+     "@typescript-eslint/eslint-plugin": "^5.40.0",
+     "@typescript-eslint/parser": "^5.40.0",
+-    "@vitejs/plugin-react": "^2.2.0",
+-    "@vitest/coverage-v8": "^2.1.5",
+-    "@vitest/ui": "^2.1.5",
++    "@vitejs/plugin-react": "5.2.0",
++    "@vitest/coverage-v8": "4.1.12",
++    "@vitest/ui": "4.1.12",
+     "babel-preset-vite": "^1.0.4",
++    "bip32": "^2.0.0",
++    "bip39": "^3.1.0",
+     "dotenv": "^16.0.3",
+     "dotenv-cli": "^7.2.1",
++    "ed25519-hd-key": "^1.3.0",
++    "elliptic": "6.6.1",
+     "eslint": "^8.25.0",
+     "eslint-config-alloy": "^5.1.2",
+     "eslint-plugin-react": "^7.31.10",
+@@ -93,18 +90,41 @@
+     "husky": "^8.0.1",
+     "prettier": "^3.0.0",
+     "sass": "^1.69.5",
+-    "semantic-release": "^21.0.7",
+-    "semantic-release-replace-plugin": "^1.2.7",
+     "typescript": "^5.0.2",
+-    "vite": "^3.2.3",
++    "vite": "7.3.8",
+     "vite-compatible-readable-stream": "^3.6.1",
+     "vite-tsconfig-paths": "^4.0.7",
+-    "vitest": "^2.1.5",
++    "vitest": "4.1.12",
+     "vitest-chrome": "^0.1.0",
+     "vitest-mock-extended": "^2.0.2"
+   },
+   "repository": {
+     "type": "git",
+     "url": "https://github.com/radixdlt/connector-extension.git"
++  },
++  "overrides": {
++    "@radixdlt/radix-dapp-toolkit": {
++      "valibot": "$valibot",
++      "uuid": "$uuid"
++    },
++    "@radixdlt/radix-connect-webrtc": {
++      "zod": "$zod",
++      "@radixdlt/radix-connect-schemas": {
++        "zod": "$zod"
++      }
++    },
++    "sha.js": "2.4.12",
++    "cipher-base": "1.0.7",
++    "shell-quote": "1.12.0",
++    "cross-spawn": "7.1.1",
++    "micromatch": {
++      ".": "4.0.8",
++      "braces": "3.0.3",
++      "picomatch": "2.3.2"
++    },
++    "cosmiconfig@7.1.0": {
++      "yaml": "1.10.3"
++    },
++    "min-document": "2.19.2"
+   }
+ }
+diff --git a/src/chrome/background/background.ts b/src/chrome/background/background.ts
+index f7e8713..6c77c64 100644
+--- a/src/chrome/background/background.ts
++++ b/src/chrome/background/background.ts
+@@ -1,8 +1,10 @@
+ import { config, isDevMode } from 'config'
+ import { closePopup } from '../helpers/close-popup'
+ import { createChromeHandler } from 'trpc-chrome/adapter'
+-// @ts-ignore
+-import content from '../content-script/content-script?script'
++import { isFirefoxConnector, webExtension } from 'firefox/platform'
++import { deliverLocally, listenLocally } from 'firefox/transport'
++import { getPopupId } from 'chrome/helpers/get-popup-id'
++import { closePopupById } from 'chrome/helpers/close-popup-by-id'
+ 
+ import { createOffscreen } from '../offscreen/create-offscreen'
+ import { BackgroundMessageHandler } from './message-handler'
+@@ -28,162 +30,195 @@ import { createContentScriptClient } from './router/clients/content-script'
+ import { getOffscreenClient } from './router/clients/offscreen'
+ import { hasConnections } from 'chrome/helpers/get-connections'
+ 
+-const logger = utilsLogger.getSubLogger({ name: 'background' })
+-
+-const handleOnInstallExtension = async () => {
+-  for (const tab of await chrome.tabs.query({})) {
+-    try {
+-      if (tab.id) {
+-        await chrome.scripting.executeScript({
+-          target: {
+-            tabId: tab.id,
+-          },
+-          files: [content],
+-        })
+-      }
+-    } catch (err) {}
++export const startBackground = (content?: string) => {
++  const logger = utilsLogger.getSubLogger({ name: 'background' })
++
++  const handleOnInstallExtension = async () => {
++    for (const tab of content ? await chrome.tabs.query({}) : []) {
++      try {
++        if (tab.id && content) {
++          await chrome.scripting.executeScript({
++            target: {
++              tabId: tab.id,
++            },
++            files: [content],
++          })
++        }
++      } catch (err) {}
++    }
++
++    if (isFirefoxConnector) return
++    getExtensionOptions()
++      .andThen(setConnectorExtensionOptions)
++      .mapErr(() => logger.error('Failed to set extension options'))
+   }
+ 
+-  getExtensionOptions()
+-    .andThen(setConnectorExtensionOptions)
+-    .mapErr(() => logger.error('Failed to set extension options'))
+-}
+-
+-const handleStorageChange = (
+-  changes: {
+-    [key: string]: chrome.storage.StorageChange
+-  },
+-  area: string,
+-) => {
+-  if (changes['connections'] && area === 'local') {
+-    handleConnectionsChange(changes['connections']?.newValue)
++  const handleStorageChange = (
++    changes: {
++      [key: string]: chrome.storage.StorageChange
++    },
++    area: string,
++  ) => {
++    if (changes['connections'] && area === 'local') {
++      handleConnectionsChange(changes['connections']?.newValue, changes['connections']?.oldValue)
++    }
++
++    if (changes['options'] && area === 'local') {
++      messageHandler.sendMessageAndWaitForConfirmation(
++        createMessage.setConnectorExtensionOptions(
++          'background',
++          changes['options'].newValue,
++        ),
++      )
++    }
++
++    if (changes['sessionRouter'] && area === 'local') {
++      messageHandler.sendMessageAndWaitForConfirmation(
++        createMessage.setSessionRouterData(
++          changes['sessionRouter'].newValue,
++          messageSource.background,
++        ),
++      )
++    }
+   }
+ 
+-  if (changes['options'] && area === 'local') {
+-    messageHandler.sendMessageAndWaitForConfirmation(
+-      createMessage.setConnectorExtensionOptions(
+-        'background',
+-        changes['options'].newValue,
+-      ),
+-    )
++  const ledgerTabWatcher = isFirefoxConnector ? undefined : LedgerTabWatcher()
++
++  const messageHandler = MessageClient(
++    BackgroundMessageHandler({
++      logger,
++      ledgerTabWatcher: ledgerTabWatcher,
++    }),
++    'background',
++    { logger },
++  )
++
++  let popupCloseTimer: ReturnType<typeof setTimeout> | undefined
++  const handleConnectionsChange = (connections?: Connections, previous?: Connections) =>
++    messageHandler
++      .sendMessageAndWaitForConfirmation(
++        createMessage.setConnections('background', connections || {}),
++      )
++      .map(() => {
++        if (!isFirefoxConnector) {
++          setTimeout(() => closePopup(), config.popup.closeDelayTime)
++          return
++        }
++        // Account refreshes and initialization must not close a manually opened window.
++        const linked = Object.entries(connections ?? {}).some(([key, value]) =>
++          value.password !== previous?.[key]?.password,
++        )
++        if (!linked) return
++        getPopupId().map((id) => {
++          if (id === undefined) return
++          clearTimeout(popupCloseTimer)
++          popupCloseTimer = setTimeout(() => {
++            closePopupById(id)
++          }, config.popup.closeDelayTime)
++        })
++      })
++
++  const handleNotificationClick = (notificationId: string) => {
++    if (notificationId.startsWith(txNotificationPrefix)) {
++      const [, networkId, txId] = notificationId.split(txNotificationSplitter)
++      createAndFocusTab(
++        `${
++          RadixNetworkConfigById[Number(networkId)].dashboardUrl
++        }/transaction/${txId}`,
++      )
++    }
+   }
+ 
+-  if (changes['sessionRouter'] && area === 'local') {
+-    messageHandler.sendMessageAndWaitForConfirmation(
+-      createMessage.setSessionRouterData(
+-        changes['sessionRouter'].newValue,
+-        messageSource.background,
+-      ),
+-    )
++  const tabRemovedListener = (tabId: number) => {
++    ledgerTabWatcher?.triggerTabRemoval(tabId)
+   }
+-}
+ 
+-const ledgerTabWatcher = LedgerTabWatcher()
++  chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
++    const isTabReload = changeInfo.status === 'loading' && !changeInfo.url
++    if (isTabReload) {
++      tabRemovedListener(tabId)
++    }
++  })
+ 
+-const messageHandler = MessageClient(
+-  BackgroundMessageHandler({
+-    logger,
+-    ledgerTabWatcher: ledgerTabWatcher,
+-  }),
+-  'background',
+-  { logger },
+-)
+-
+-const handleConnectionsChange = (connections?: Connections) =>
+-  messageHandler
+-    .sendMessageAndWaitForConfirmation(
+-      createMessage.setConnections('background', connections || {}),
++  if (isFirefoxConnector) {
++    listenLocally('background', (message, sender) =>
++      messageHandler.onMessage(message, sender.tab?.id),
+     )
+-    .map(() => {
+-      setTimeout(() => {
+-        closePopup()
+-      }, config.popup.closeDelayTime)
++  } else {
++    chrome.runtime.onMessage.addListener((message, sender, response) => {
++      if (message.type === 'getTabId') response(sender.tab?.id)
+     })
+ 
+-const handleNotificationClick = (notificationId: string) => {
+-  if (notificationId.startsWith(txNotificationPrefix)) {
+-    const [, networkId, txId] = notificationId.split(txNotificationSplitter)
+-    createAndFocusTab(
+-      `${
+-        RadixNetworkConfigById[Number(networkId)].dashboardUrl
+-      }/transaction/${txId}`,
+-    )
+-  }
+-}
+-
+-const tabRemovedListener = (tabId: number) => {
+-  ledgerTabWatcher.triggerTabRemoval(tabId)
+-}
+-
+-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+-  const isTabReload = changeInfo.status === 'loading' && !changeInfo.url
+-  if (isTabReload) {
+-    tabRemovedListener(tabId)
++    chrome.runtime.onMessage.addListener((message, sender) => {
++      messageHandler.onMessage(message, sender.tab?.id)
++    })
+   }
+-})
+ 
+-chrome.runtime.onMessage.addListener((message, sender, response) => {
+-  if (message.type === 'getTabId') response(sender.tab?.id)
+-})
++  chrome.tabs.onRemoved.addListener(tabRemovedListener)
++  chrome.notifications.onClicked.addListener(handleNotificationClick)
++  chrome.notifications.onButtonClicked?.addListener(handleNotificationClick)
++  chrome.storage.onChanged.addListener(handleStorageChange)
++  if (isFirefoxConnector) {
++    // The native launcher handles Firefox toolbar clicks.
++  } else chrome.action.onClicked.addListener(() => openParingPopup())
+ 
+-chrome.runtime.onMessage.addListener((message, sender) => {
+-  messageHandler.onMessage(message, sender.tab?.id)
+-})
++  chrome.runtime.onInstalled.addListener(handleOnInstallExtension)
+ 
+-chrome.tabs.onRemoved.addListener(tabRemovedListener)
+-chrome.notifications.onClicked.addListener(handleNotificationClick)
+-chrome.notifications.onButtonClicked.addListener(handleNotificationClick)
+-chrome.storage.onChanged.addListener(handleStorageChange)
+-chrome.action.onClicked.addListener(openParingPopup)
+-
+-chrome.runtime.onInstalled.addListener(handleOnInstallExtension)
++  chrome.runtime.onStartup.addListener(() => {
++    logger.debug('onStartup')
++  })
+ 
+-chrome.runtime.onStartup.addListener(() => {
+-  logger.debug('onStartup')
+-})
++  chrome.contextMenus?.removeAll(() => {
++    if (isDevMode) {
++      chrome.contextMenus.create({
++        id: 'radix-dev-tools',
++        title: 'Radix Dev Tools',
++        contexts: ['all'],
++      })
++    }
+ 
+-chrome.contextMenus?.removeAll(() => {
+-  if (isDevMode) {
+     chrome.contextMenus.create({
+-      id: 'radix-dev-tools',
+-      title: 'Radix Dev Tools',
+-      contexts: ['all'],
++      id: 'radix-ce-logs',
++      title: 'Export Logs',
++      contexts: isFirefoxConnector ? ['browser_action'] : ['action'],
+     })
+-  }
+-
+-  chrome.contextMenus.create({
+-    id: 'radix-ce-logs',
+-    title: 'Export Logs',
+-    contexts: ['action'],
+   })
+-})
+-
+-chrome.contextMenus.onClicked.addListener((data) => {
+-  switch (data.menuItemId) {
+-    case 'radix-dev-tools':
+-      openRadixDevToolsPage()
+-
+-      return
+-    case 'radix-ce-logs':
+-      sendMessage(createMessage.downloadLogs())
+-      return
+-  }
+-})
+ 
+-chrome.idle.onStateChanged.addListener((state) => {
+-  logger.debug('💻 onStateChanged:', state)
+-  if (state === 'active') sendMessage(createMessage.restartConnector())
+-})
++  chrome.contextMenus.onClicked.addListener((data) => {
++    switch (data.menuItemId) {
++      case 'radix-dev-tools':
++        openRadixDevToolsPage()
++
++        return
++      case 'radix-ce-logs':
++        if (isFirefoxConnector) deliverLocally(createMessage.downloadLogs())
++        else sendMessage(createMessage.downloadLogs())
++        return
++    }
++  })
+ 
+-createOffscreen()
++  chrome.idle.onStateChanged.addListener((state) => {
++    logger.debug('💻 onStateChanged:', state)
++    if (state === 'active') {
++      if (isFirefoxConnector) deliverLocally(createMessage.restartConnector())
++      else sendMessage(createMessage.restartConnector())
++    }
++  })
+ 
+-createChromeHandler({
+-  router: backgroundRouter,
+-  createContext: createBackgroundRouterContext({
++  const context = {
+     contentScriptClient: createContentScriptClient({ logger }),
+     getOffscreenClient,
+     openParingPopup,
+     hasConnections,
+     logger,
+-  }),
+-})
++  }
++
++  if (!isFirefoxConnector) {
++    createOffscreen()
++    createChromeHandler({
++      router: backgroundRouter,
++      createContext: createBackgroundRouterContext(context),
++    })
++  }
++  return backgroundRouter.createCaller(context)
++}
+diff --git a/src/chrome/background/chromium.ts b/src/chrome/background/chromium.ts
+new file mode 100644
+index 0000000..30c5c29
+--- /dev/null
++++ b/src/chrome/background/chromium.ts
+@@ -0,0 +1,5 @@
++// @ts-ignore CRXJS resolves the generated content-script file
++import content from '../content-script/content-script?script'
++import { startBackground } from './background'
++
++startBackground(content)
+diff --git a/src/chrome/background/message-handler.ts b/src/chrome/background/message-handler.ts
+index 2ce5a5b..5a9fe93 100644
+--- a/src/chrome/background/message-handler.ts
++++ b/src/chrome/background/message-handler.ts
+@@ -1,3 +1,4 @@
++import { isFirefoxConnector } from 'firefox/platform'
+ import { closePopup as closePopupFn } from 'chrome/helpers/close-popup'
+ import { openParingPopup as openParingPopupFn } from 'chrome/helpers/open-pairing-popup'
+ import { errAsync, okAsync, ResultAsync } from 'neverthrow'
+@@ -32,7 +33,7 @@ export type BackgroundMessageHandler = ReturnType<
+ export const BackgroundMessageHandler =
+   ({
+     logger,
+-    ledgerTabWatcher = LedgerTabWatcher(),
++    ledgerTabWatcher = isFirefoxConnector ? undefined : LedgerTabWatcher(),
+     getConnections = getConnectionsFn,
+     closePopup = closePopupFn,
+     openParingPopup = openParingPopupFn,
+@@ -104,6 +105,7 @@ export const BackgroundMessageHandler =
+       }
+ 
+       case messageDiscriminator.closeLedgerTab: {
++        if (!ledgerTabWatcher) return errAsync({ reason: 'ledgerUnavailable' })
+         return ledgerTabWatcher
+           .getCurrentlyWatched()
+           .andThen((currentlyWatched) => {
+@@ -124,6 +126,7 @@ export const BackgroundMessageHandler =
+       }
+ 
+       case messageDiscriminator.focusLedgerTab: {
++        if (isFirefoxConnector) return errAsync({ reason: 'ledgerUnavailable' })
+         return focusTabByUrl(config.popup.pages.ledger)
+           .map(() => ({
+             sendConfirmation: false,
+@@ -223,13 +226,14 @@ export const BackgroundMessageHandler =
+                 data.accounts,
+               ),
+             )
+-            .map(() => ({ sendConfirmation: false }))
++            .map(() => ({ sendConfirmation: isFirefoxConnector }))
+             .mapErr(() => ({ reason: 'failedToUpdateAccounts' }))
+         }
+ 
+-        return okAsync({ sendConfirmation: false })
++        return okAsync({ sendConfirmation: isFirefoxConnector })
+ 
+       case messageDiscriminator.walletToLedger:
++        if (!ledgerTabWatcher) return errAsync({ reason: 'ledgerUnavailable' })
+         return ledgerTabWatcher
+           .restoreInitial()
+           .andThen(() =>
+diff --git a/src/chrome/background/router/clients/content-script.ts b/src/chrome/background/router/clients/content-script.ts
+index a167c5d..727b7d8 100644
+--- a/src/chrome/background/router/clients/content-script.ts
++++ b/src/chrome/background/router/clients/content-script.ts
+@@ -1,3 +1,4 @@
++import { isFirefoxConnector, webExtension } from 'firefox/platform'
+ import { AppLogger } from 'utils/logger'
+ 
+ export const createContentScriptClient = ({
+@@ -11,10 +12,10 @@ export const createContentScriptClient = ({
+         name: `router.sendMessageToDapp `,
+       })
+       .debug({ data, metadata: { tabId } })
+-    return chrome.tabs.sendMessage(tabId, {
+-      type: 'sendMessageToDapp',
+-      data,
+-    })
++    const message = { type: 'sendMessageToDapp', data }
++    return isFirefoxConnector
++      ? webExtension.tabs.sendMessage(tabId, message, { frameId: 0 })
++      : webExtension.tabs.sendMessage(tabId, message)
+   }
+ 
+   return { sendMessageToDapp }
+diff --git a/src/chrome/content-script/content-script.ts b/src/chrome/content-script/content-script.ts
+index 8a83f24..8e5bbbe 100644
+--- a/src/chrome/content-script/content-script.ts
++++ b/src/chrome/content-script/content-script.ts
+@@ -1,3 +1,5 @@
++import { isFirefoxConnector } from 'firefox/platform'
++import { validateDappMessage } from 'firefox/stokenet'
+ import { ChromeDAppClient } from '../dapp/dapp-client'
+ import { ContentScriptMessageHandler } from './message-handler'
+ import { createMessage } from '../messages/create-message'
+@@ -61,8 +63,48 @@ const messageHandler = MessageClient(
+   { logger: appLogger },
+ )
+ 
++const forwardWalletMessage = (message: Message, interactionId: string) => {
++  const fail = (error: string, message: string) =>
++    sendMessageToDapp({
++      discriminator: 'failure',
++      interactionId,
++      error,
++      message,
++    })
++  if (!isFirefoxConnector) return sendMessage(message)
++  if (!validateDappMessage(message, window.location.origin)) {
++    return fail(
++      'wrongNetwork',
++      'Radix Firefox Connector only accepts valid Stokenet wallet interactions.',
++    )
++  }
++  return sendMessage(message)
++    .map((result) => {
++      if (result?.error === 'walletNotLinked') {
++        fail(
++          'walletNotLinked',
++          'Link a Stokenet wallet in Radix Firefox Connector and retry.',
++        )
++      } else if (result?.accepted === false)
++        fail(
++          'invalidRequest',
++          'The connector rejected this wallet interaction.',
++        )
++    })
++    .mapErr((error) => {
++      fail(
++        'unknownError',
++        'The connector could not receive this wallet interaction.',
++      )
++      return error
++    })
++}
++
+ const handleWalletInteraction = (walletInteraction: WalletInteraction) =>
+-  sendMessage(createMessage.dAppRequest('contentScript', walletInteraction))
++  forwardWalletMessage(
++    createMessage.dAppRequest('contentScript', walletInteraction),
++    walletInteraction.interactionId,
++  )
+ 
+ const handleExtensionInteraction = (
+   extensionInteraction: ExtensionInteraction,
+@@ -74,20 +116,22 @@ const handleExtensionInteraction = (
+       return okAsync(undefined)
+ 
+     case 'cancelWalletInteraction':
+-      return sendMessage(
++      return forwardWalletMessage(
+         createMessage.cancelWalletInteraction(
+           addOriginToCancelInteraction(extensionInteraction),
+         ),
++        extensionInteraction.interactionId,
+       )
+ 
+     case 'walletInteraction':
+-      return sendMessage(
++      return forwardWalletMessage(
+         createMessage.walletInteraction({
+           ...extensionInteraction,
+           interaction: addOriginToWalletInteraction(
+             extensionInteraction.interaction,
+           ),
+         }),
++        extensionInteraction.interactionId,
+       )
+ 
+     default:
+diff --git a/src/chrome/content-script/handleInboundMessage.ts b/src/chrome/content-script/handleInboundMessage.ts
+index 19fab7b..ad787aa 100644
+--- a/src/chrome/content-script/handleInboundMessage.ts
++++ b/src/chrome/content-script/handleInboundMessage.ts
+@@ -1,9 +1,23 @@
++import { isFirefoxConnector, webExtension } from 'firefox/platform'
+ import { getBackgroundClient } from './router/clients/background'
+ import * as v from 'valibot'
+ 
+ export const handleInboundMessage = async (event: Event) => {
+   const { detail: incomingMessage } = event as CustomEvent
+ 
++  if (isFirefoxConnector) {
++    const discriminator = incomingMessage?.discriminator
++    if (discriminator === 'openPopup' || discriminator === 'extensionStatus') {
++      await webExtension.runtime
++        .sendMessage({
++          type: 'firefoxPublicRequest',
++          data: { discriminator },
++        })
++        .catch(() => undefined)
++    }
++    return
++  }
++
+   const backgroundClient = await getBackgroundClient()
+ 
+   const result = v.safeParse(
+diff --git a/src/chrome/content-script/handleOutboundMessage.ts b/src/chrome/content-script/handleOutboundMessage.ts
+index d36ed07..e0c0380 100644
+--- a/src/chrome/content-script/handleOutboundMessage.ts
++++ b/src/chrome/content-script/handleOutboundMessage.ts
+@@ -1,10 +1,7 @@
++import { dispatchDappEvent } from 'firefox/platform'
+ import { dAppEvent } from 'chrome/dapp/_types'
+ 
+ export const handleOutboundMessage = async (message: any) => {
+   if (message.type === 'sendMessageToDapp')
+-    window.dispatchEvent(
+-      new CustomEvent(dAppEvent.receive, {
+-        detail: message.data,
+-      }),
+-    )
++    dispatchDappEvent(dAppEvent.receive, message.data)
+ }
+diff --git a/src/chrome/dapp/dapp-client.ts b/src/chrome/dapp/dapp-client.ts
+index 6075375..6486ea6 100644
+--- a/src/chrome/dapp/dapp-client.ts
++++ b/src/chrome/dapp/dapp-client.ts
+@@ -1,3 +1,4 @@
++import { dispatchDappEvent, isFirefoxConnector } from 'firefox/platform'
+ import { MessageLifeCycleEvent, dAppEvent } from 'chrome/dapp/_types'
+ import { ok } from 'neverthrow'
+ 
+@@ -16,11 +17,7 @@ import {
+ export type ChromeDAppClient = ReturnType<typeof ChromeDAppClient>
+ export const ChromeDAppClient = (logger: AppLogger) => {
+   const sendMessage = (message: Record<string, any>) => {
+-    window.dispatchEvent(
+-      new CustomEvent(dAppEvent.receive, {
+-        detail: message,
+-      }),
+-    )
++    dispatchDappEvent(dAppEvent.receive, message)
+     return ok(true)
+   }
+ 
+@@ -40,7 +37,9 @@ export const ChromeDAppClient = (logger: AppLogger) => {
+     window.addEventListener(dAppEvent.send, (event) => {
+       const { detail: message } = event as CustomEvent<any>
+ 
+-      if (message.interactionId)
++      if (!message || typeof message !== 'object') return
++
++      if (typeof message.interactionId === 'string')
+         sendMessageEvent(message.interactionId, 'receivedByExtension')
+ 
+       // For RDT >= 1.6.0; this includes WalletInteraction
+@@ -62,6 +61,8 @@ export const ChromeDAppClient = (logger: AppLogger) => {
+           interactionId: crypto.randomUUID(),
+         } as ExtensionInteraction)
+ 
++      if (isFirefoxConnector) return
++
+       if (message.sessionId) {
+         logger.warn({ reason: 'UnrecognizedExtensionRequest', message })
+         return onExtensionRequest(message)
+diff --git a/src/chrome/helpers/chrome-local-store.ts b/src/chrome/helpers/chrome-local-store.ts
+index 67c5e63..1a32abe 100644
+--- a/src/chrome/helpers/chrome-local-store.ts
++++ b/src/chrome/helpers/chrome-local-store.ts
+@@ -1,29 +1,30 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const chromeLocalStore = {
+   setItem: (value: Record<string, any>) =>
+     ResultAsync.fromPromise(
+-      chrome.storage.local.set(value),
++      webExtension.storage.local.set(value),
+       (error) => error as Error,
+     ),
+   removeItem: (key: string) =>
+     ResultAsync.fromPromise(
+-      chrome.storage.local.remove(key),
++      webExtension.storage.local.remove(key),
+       (error) => error as Error,
+     ),
+   getItem: (key: string | null) =>
+     ResultAsync.fromPromise(
+-      chrome.storage.local.get(key),
++      webExtension.storage.local.get(key),
+       (error) => error as Error,
+     ),
+   setSingleItem: (key: string, value: any) =>
+     ResultAsync.fromPromise(
+-      chrome.storage.local.set({ [key]: value }),
++      webExtension.storage.local.set({ [key]: value }),
+       (error) => error as Error,
+     ),
+   getSingleItem: (key: string) =>
+     ResultAsync.fromPromise(
+-      chrome.storage.local.get(key).then((result) => result[key]),
++      webExtension.storage.local.get(key).then((result) => result[key]),
+       (error) => error as Error,
+     ),
+ } as const
+diff --git a/src/chrome/helpers/chrome-notifications.ts b/src/chrome/helpers/chrome-notifications.ts
+index 43e9020..d096d3d 100644
+--- a/src/chrome/helpers/chrome-notifications.ts
++++ b/src/chrome/helpers/chrome-notifications.ts
+@@ -1,3 +1,4 @@
++import { isFirefoxConnector, webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ export const createNotification = (
+   id: string = crypto.randomUUID(),
+@@ -6,21 +7,30 @@ export const createNotification = (
+   buttons: chrome.notifications.ButtonOptions[] = [],
+ ) => {
+   return ResultAsync.fromPromise(
+-    new Promise((resolve) => {
+-      chrome.notifications.create(
+-        id,
+-        {
+-          type: 'basic',
+-          title,
+-          message,
+-          iconUrl: '/radix-icon_128x128.png',
+-          buttons,
+-        },
+-        (id) => {
+-          resolve(id)
+-        },
+-      )
+-    }),
++    isFirefoxConnector
++      ? Promise.resolve(
++          webExtension.notifications.create(id, {
++            type: 'basic',
++            title,
++            message,
++            iconUrl: webExtension.runtime.getURL('radix-icon_128x128.png'),
++          }),
++        )
++      : new Promise((resolve) => {
++          chrome.notifications.create(
++            id,
++            {
++              type: 'basic',
++              title,
++              message,
++              iconUrl: '/radix-icon_128x128.png',
++              buttons,
++            },
++            (id) => {
++              resolve(id)
++            },
++          )
++        }),
+     (e) => e as Error,
+   )
+ }
+diff --git a/src/chrome/helpers/close-popup-by-id.ts b/src/chrome/helpers/close-popup-by-id.ts
+index 8bab621..633537b 100644
+--- a/src/chrome/helpers/close-popup-by-id.ts
++++ b/src/chrome/helpers/close-popup-by-id.ts
+@@ -1,4 +1,8 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const closePopupById = (id: number) =>
+-  ResultAsync.fromPromise(chrome.windows.remove(id), (error) => error as Error)
++  ResultAsync.fromPromise(
++    webExtension.windows.remove(id),
++    (error) => error as Error,
++  )
+diff --git a/src/chrome/helpers/create-and-focus-tab.ts b/src/chrome/helpers/create-and-focus-tab.ts
+index f397f0a..8fb444b 100644
+--- a/src/chrome/helpers/create-and-focus-tab.ts
++++ b/src/chrome/helpers/create-and-focus-tab.ts
+@@ -1,4 +1,7 @@
++import { webExtension } from 'firefox/platform'
+ import { createTab } from './create-tab'
+ 
+ export const createAndFocusTab = (url: string) =>
+-  createTab(url).map((tab) => chrome.tabs.update(tab.id!, { active: true }))
++  createTab(url).map((tab) =>
++    webExtension.tabs.update(tab.id!, { active: true }),
++  )
+diff --git a/src/chrome/helpers/create-or-focus-popup-window.ts b/src/chrome/helpers/create-or-focus-popup-window.ts
+index b900a14..9a667c0 100644
+--- a/src/chrome/helpers/create-or-focus-popup-window.ts
++++ b/src/chrome/helpers/create-or-focus-popup-window.ts
+@@ -1,3 +1,4 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ import { createAlignedPopupWindow } from './create-popup-window'
+ import { focusWindow } from './focus-window'
+@@ -12,7 +13,7 @@ export const createOrFocusPopupWindow = (url: string) =>
+     return focusWindow(tabs[0].windowId)
+       .andThen(() =>
+         ResultAsync.fromPromise(
+-          chrome.tabs.update(tabs[0].id!, { active: true }),
++          webExtension.tabs.update(tabs[0].id!, { active: true }),
+           (e) => e as Error,
+         ),
+       )
+diff --git a/src/chrome/helpers/focus-tab.ts b/src/chrome/helpers/focus-tab.ts
+index c175aa8..a07f7bf 100644
+--- a/src/chrome/helpers/focus-tab.ts
++++ b/src/chrome/helpers/focus-tab.ts
+@@ -1,3 +1,4 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync, errAsync } from 'neverthrow'
+ import { getExtensionTabsByUrl } from './get-extension-tabs-by-url'
+ 
+@@ -9,4 +10,7 @@ export const focusTabByUrl = (url: string) =>
+   )
+ 
+ export const focusTabById = (tabId: number) =>
+-  ResultAsync.fromPromise(chrome.tabs.update(tabId, { active: true }), (e) => e)
++  ResultAsync.fromPromise(
++    webExtension.tabs.update(tabId, { active: true }),
++    (e) => e,
++  )
+diff --git a/src/chrome/helpers/focus-window.ts b/src/chrome/helpers/focus-window.ts
+index 70d15a8..faed461 100644
+--- a/src/chrome/helpers/focus-window.ts
++++ b/src/chrome/helpers/focus-window.ts
+@@ -1,9 +1,10 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const focusWindow = (windowId: number | undefined) =>
+   ResultAsync.fromPromise(
+     windowId
+-      ? chrome.windows.update(windowId, { focused: true })
++      ? webExtension.windows.update(windowId, { focused: true })
+       : Promise.reject(Error('popupId not provided')),
+     (error) => error as Error,
+   )
+diff --git a/src/chrome/helpers/get-active-tab.ts b/src/chrome/helpers/get-active-tab.ts
+index dd1c3c5..24f1e79 100644
+--- a/src/chrome/helpers/get-active-tab.ts
++++ b/src/chrome/helpers/get-active-tab.ts
+@@ -1,7 +1,8 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const getActiveTab = () =>
+   ResultAsync.fromPromise(
+-    chrome.tabs.query({ active: true, currentWindow: true }),
++    webExtension.tabs.query({ active: true, currentWindow: true }),
+     (error) => error as Error,
+   ).map((tabs) => tabs[0])
+diff --git a/src/chrome/helpers/get-active-window.ts b/src/chrome/helpers/get-active-window.ts
+index 3e8ac06..00c258f 100644
+--- a/src/chrome/helpers/get-active-window.ts
++++ b/src/chrome/helpers/get-active-window.ts
+@@ -1,7 +1,8 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const getActiveWindow = () =>
+   ResultAsync.fromPromise(
+-    chrome.windows.getCurrent(),
++    webExtension.windows.getCurrent(),
+     (error) => error as Error,
+   )
+diff --git a/src/chrome/helpers/get-extension-tabs-by-url.ts b/src/chrome/helpers/get-extension-tabs-by-url.ts
+index ba93927..b3091c3 100644
+--- a/src/chrome/helpers/get-extension-tabs-by-url.ts
++++ b/src/chrome/helpers/get-extension-tabs-by-url.ts
+@@ -8,7 +8,7 @@ export const getExtensionTabsByUrl = (
+       chrome.tabs.query({}, (tabs) => {
+         resolve(
+           tabs.filter(
+-            (tab) => tab.url?.includes(`${chrome.runtime.id}/${url}`),
++            (tab) => tab.url?.split(/[?#]/)[0] === chrome.runtime.getURL(url),
+           ),
+         )
+       })
+diff --git a/src/chrome/helpers/get-popup-id.ts b/src/chrome/helpers/get-popup-id.ts
+index 4b9d9b3..1fe2ef2 100644
+--- a/src/chrome/helpers/get-popup-id.ts
++++ b/src/chrome/helpers/get-popup-id.ts
+@@ -1,8 +1,9 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const getPopupId = () =>
+   ResultAsync.fromPromise(
+-    chrome.storage.session.get('popupId'),
++    webExtension.storage.session.get('popupId'),
+     (error) => error as Error,
+   ).map((items) => {
+     const popupId: number | undefined = items['popupId']
+diff --git a/src/chrome/helpers/get-tab-by-id.ts b/src/chrome/helpers/get-tab-by-id.ts
+index 8ac9954..d9090db 100644
+--- a/src/chrome/helpers/get-tab-by-id.ts
++++ b/src/chrome/helpers/get-tab-by-id.ts
+@@ -1,4 +1,5 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const getTabById = (tabId: number) =>
+-  ResultAsync.fromPromise(chrome.tabs.get(tabId), (err) => err as Error)
++  ResultAsync.fromPromise(webExtension.tabs.get(tabId), (err) => err as Error)
+diff --git a/src/chrome/helpers/get-tabs-by-origin.ts b/src/chrome/helpers/get-tabs-by-origin.ts
+index 706b668..773ff82 100644
+--- a/src/chrome/helpers/get-tabs-by-origin.ts
++++ b/src/chrome/helpers/get-tabs-by-origin.ts
+@@ -1,8 +1,9 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const getTabsByOrigin = (origin: string) =>
+   ResultAsync.fromPromise(
+     // url pattern match requires a trailing slash
+-    chrome.tabs.query({ url: `${origin}/*` }),
++    webExtension.tabs.query({ url: `${origin}/*` }),
+     (err) => err as Error,
+   )
+diff --git a/src/chrome/helpers/send-message-to-tab.ts b/src/chrome/helpers/send-message-to-tab.ts
+index 89de222..8a6b175 100644
+--- a/src/chrome/helpers/send-message-to-tab.ts
++++ b/src/chrome/helpers/send-message-to-tab.ts
+@@ -1,3 +1,4 @@
++import { isFirefoxConnector, webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const sendMessageToTab = (
+@@ -5,6 +6,8 @@ export const sendMessageToTab = (
+   message: any,
+ ): ResultAsync<undefined, Error> =>
+   ResultAsync.fromPromise(
+-    chrome.tabs.sendMessage(tabId, message),
++    isFirefoxConnector
++      ? webExtension.tabs.sendMessage(tabId, message, { frameId: 0 })
++      : webExtension.tabs.sendMessage(tabId, message),
+     (err) => err as Error,
+   )
+diff --git a/src/chrome/helpers/send-message.ts b/src/chrome/helpers/send-message.ts
+index 6026d1e..ef9d170 100644
+--- a/src/chrome/helpers/send-message.ts
++++ b/src/chrome/helpers/send-message.ts
+@@ -1,10 +1,14 @@
++import { webExtension } from 'firefox/platform'
++import { hasLocalTransport, sendLocally } from 'firefox/transport'
+ import { Message } from 'chrome/messages/_types'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const sendMessage = (message: Message) =>
+   ResultAsync.fromPromise(
+-    chrome.runtime.id
+-      ? chrome.runtime.sendMessage(message)
++    hasLocalTransport()
++      ? sendLocally(message)
++      : webExtension.runtime.id
++      ? webExtension.runtime.sendMessage(message)
+       : Promise.reject({ reason: 'NoChromeRuntimeId' }),
+     (error) => error as Error,
+   )
+diff --git a/src/chrome/helpers/set-item.ts b/src/chrome/helpers/set-item.ts
+index 1f2ebed..725736c 100644
+--- a/src/chrome/helpers/set-item.ts
++++ b/src/chrome/helpers/set-item.ts
+@@ -1,31 +1,32 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const sessionStore = {
+   setItem: (value: Record<string, any>) =>
+     ResultAsync.fromPromise(
+-      chrome.storage.session.set(value),
++      webExtension.storage.session.set(value),
+       (error) => error as Error,
+     ),
+   removeItem: (key: string) =>
+     ResultAsync.fromPromise(
+-      chrome.storage.session.remove(key),
++      webExtension.storage.session.remove(key),
+       (error) => error as Error,
+     ),
+   getItem: (key: string | null) =>
+     ResultAsync.fromPromise(
+-      chrome.storage.session.get(key),
++      webExtension.storage.session.get(key),
+       (error) => error as Error,
+     ),
+   setSingleItem: (key: string, value: any) =>
+     ResultAsync.fromPromise(
+-      chrome.storage.session.set({
++      webExtension.storage.session.set({
+         [key]: value,
+       }),
+       (error) => error as Error,
+     ),
+   getSingleItem: (key: string) =>
+     ResultAsync.fromPromise(
+-      chrome.storage.session.get(key).then((result) => result[key]),
++      webExtension.storage.session.get(key).then((result) => result[key]),
+       (error) => error as Error,
+     ),
+ } as const
+diff --git a/src/chrome/helpers/set-popup-id.ts b/src/chrome/helpers/set-popup-id.ts
+index 801668e..1176db0 100644
+--- a/src/chrome/helpers/set-popup-id.ts
++++ b/src/chrome/helpers/set-popup-id.ts
+@@ -1,7 +1,8 @@
++import { webExtension } from 'firefox/platform'
+ import { ResultAsync } from 'neverthrow'
+ 
+ export const setPopupId = (popupId: number | undefined) =>
+   ResultAsync.fromPromise(
+-    chrome.storage.session.set({ popupId }),
++    webExtension.storage.session.set({ popupId }),
+     (error) => error as Error,
+   )
+diff --git a/src/chrome/messages/message-client.ts b/src/chrome/messages/message-client.ts
+index eaadede..db6f01a 100644
+--- a/src/chrome/messages/message-client.ts
++++ b/src/chrome/messages/message-client.ts
+@@ -1,12 +1,5 @@
+ import { err, ok, Result, ResultAsync } from 'neverthrow'
+-import {
+-  filter,
+-  first,
+-  firstValueFrom,
+-  map,
+-  mergeMap,
+-  Subscription,
+-} from 'rxjs'
++import { filter, first, map, mergeMap, Subscription, timeout } from 'rxjs'
+ import { createMessage } from './create-message'
+ import {
+   ConfirmationMessageError,
+@@ -20,6 +13,7 @@ import {
+ import { MessageSubjects } from './subjects'
+ import { sendMessage as sendMessageFn, SendMessage } from './send-message'
+ import { AppLogger } from 'utils/logger'
++import { isFirefoxConnector } from 'firefox/platform'
+ 
+ export type MessageClient = ReturnType<typeof MessageClient>
+ 
+@@ -54,7 +48,11 @@ export const MessageClient = (
+           value,
+         ): value is { message: Messages['confirmation']; tabId?: number } =>
+           value.message.discriminator === 'confirmation' &&
+-          message.messageId === value.message.messageId,
++          message.messageId === value.message.messageId &&
++          (!isFirefoxConnector ||
++            origin !== 'background' ||
++            tabId === undefined ||
++            value.tabId === tabId),
+       ),
+       first(),
+       map(
+@@ -70,11 +68,22 @@ export const MessageClient = (
+       ),
+     )
+ 
+-    const waitForConfirmation = ResultAsync.fromSafePromise(
+-      firstValueFrom(confirmation$),
+-    ).andThen((result) => result)
++    type Confirmation = Result<T, ConfirmationMessageError['error']>
++    let confirmationSubscription: Subscription
++    const confirmation = new Promise<Confirmation>((resolve) => {
++      confirmationSubscription = confirmation$.pipe(timeout(10_000)).subscribe({
++        next: resolve,
++        error: () => resolve(err({ reason: 'confirmationTimeout' })),
++      })
++    })
+ 
+-    return sendMessage(message, tabId).andThen(() => waitForConfirmation)
++    return sendMessage(message, tabId)
++      .mapErr((error) => {
++        confirmationSubscription.unsubscribe()
++        return error
++      })
++      .andThen(() => ResultAsync.fromSafePromise(confirmation))
++      .andThen((result) => result)
+   }
+ 
+   const sendConfirmationSuccess = <T = any>({
+diff --git a/src/chrome/messages/send-message.ts b/src/chrome/messages/send-message.ts
+index 1fe7f47..0505847 100644
+--- a/src/chrome/messages/send-message.ts
++++ b/src/chrome/messages/send-message.ts
+@@ -1,3 +1,4 @@
++import { isFirefoxConnector } from 'firefox/platform'
+ import { err, ok, ResultAsync } from 'neverthrow'
+ 
+ import { ConfirmationMessageError, Message } from './_types'
+@@ -21,7 +22,7 @@ export const sendMessage = (
+         jsError: error,
+       }))
+       .orElse((error) => {
+-        if (message.discriminator === 'walletResponse') {
++        if (!isFirefoxConnector && message.discriminator === 'walletResponse') {
+           const maybeOrigin: string | undefined = message.data?.metadata.origin
+           if (maybeOrigin) {
+             return getTabsByOrigin(maybeOrigin)
+diff --git a/src/chrome/offscreen/chromium.ts b/src/chrome/offscreen/chromium.ts
+new file mode 100644
+index 0000000..8f3633c
+--- /dev/null
++++ b/src/chrome/offscreen/chromium.ts
+@@ -0,0 +1,5 @@
++import { startConnectionEngine } from './offscreen'
++import { backgroundClient } from './router/clients/background'
++
++const engine = startConnectionEngine()
++Object.assign(window, { radix: { ...engine, backgroundClient } })
+diff --git a/src/chrome/offscreen/index.html b/src/chrome/offscreen/index.html
+index 165bd2e..c6234f6 100644
+--- a/src/chrome/offscreen/index.html
++++ b/src/chrome/offscreen/index.html
+@@ -2,6 +2,6 @@
+ <html lang="en">
+   <body>
+     <div id="logs"></div>
+-    <script type="module" src="/src/chrome/offscreen/offscreen.ts"></script>
++    <script type="module" src="/src/chrome/offscreen/chromium.ts"></script>
+   </body>
+ </html>
+diff --git a/src/chrome/offscreen/offscreen.ts b/src/chrome/offscreen/offscreen.ts
+index 6a8720b..b1fa909 100644
+--- a/src/chrome/offscreen/offscreen.ts
++++ b/src/chrome/offscreen/offscreen.ts
+@@ -8,55 +8,43 @@ import { walletConnectionClientFactory } from './wallet-connection/factory'
+ import { OffscreenInitializationMessages } from './helpers/offscreen-initialization-messages'
+ import { createChromeHandler } from 'trpc-chrome/adapter'
+ import { offscreenRouter } from './router/router'
+-import { backgroundClient } from './router/clients/background'
+-
+-const logsClient = LogsClient()
+-
+-utilsLogger.attachTransport((logObj) => {
+-  logsClient.add(logObj)
+-})
+-
+-const logger = utilsLogger.getSubLogger({ name: 'offScreen' })
+-
+-const connections = new Map<string, WalletConnectionClient>()
+-
+-const messageClient = MessageClient(
+-  OffscreenMessageHandler({
+-    connectionsMap: connections,
+-    logger,
+-    walletConnectionClientFactory,
+-    logsClient,
+-  }),
+-  'offScreen',
+-  { logger },
+-)
+-
+-chrome.runtime.onMessage.addListener((message: Message, sender) => {
+-  messageClient.onMessage(message, sender.tab?.id)
+-})
+-
+-const messages = OffscreenInitializationMessages(messageClient)
+-
+-messages.options()
+-messages.sessionRouterData()
+-messages.connections()
+-
+-declare global {
+-  interface Window {
+-    radix: {
+-      messageClient: MessageClient
+-      connections: Map<string, WalletConnectionClient>
+-      backgroundClient: typeof backgroundClient
+-    }
++import { isFirefoxConnector } from 'firefox/platform'
++import { listenLocally } from 'firefox/transport'
++
++export const startConnectionEngine = () => {
++  const logsClient = LogsClient()
++
++  utilsLogger.attachTransport((logObj) => {
++    logsClient.add(logObj)
++  })
++
++  const logger = utilsLogger.getSubLogger({ name: 'offScreen' })
++
++  const connections = new Map<string, WalletConnectionClient>()
++
++  const messageClient = MessageClient(
++    OffscreenMessageHandler({
++      connectionsMap: connections,
++      logger,
++      walletConnectionClientFactory,
++      logsClient,
++    }),
++    'offScreen',
++    { logger },
++  )
++
++  const receive = (message: Message, sender: chrome.runtime.MessageSender) =>
++    messageClient.onMessage(message, sender.tab?.id)
++
++  if (isFirefoxConnector) {
++    listenLocally('offScreen', receive)
++  } else {
++    chrome.runtime.onMessage.addListener(receive)
++    const messages = OffscreenInitializationMessages(messageClient)
++    messages.options()
++    messages.sessionRouterData()
++    messages.connections()
++    createChromeHandler({ router: offscreenRouter })
+   }
++  return { messageClient, connections }
+ }
+-
+-window.radix = {
+-  messageClient,
+-  connections,
+-  backgroundClient: backgroundClient,
+-}
+-
+-createChromeHandler({
+-  router: offscreenRouter,
+-})
+diff --git a/src/chrome/offscreen/wallet-connection/factory.ts b/src/chrome/offscreen/wallet-connection/factory.ts
+index 0b1bed1..bf85419 100644
+--- a/src/chrome/offscreen/wallet-connection/factory.ts
++++ b/src/chrome/offscreen/wallet-connection/factory.ts
+@@ -36,26 +36,24 @@ export const walletConnectionClientFactory = (input: {
+       negotiationTimeout: 10_000,
+     })
+ 
+-  const client = WalletConnectionClient({
+-    messagesRouter,
+-    connectorClient,
+-    syncClient,
+-    connectionPassword: input.connection.password,
+-    walletPublicKey: input.connection.walletPublicKey,
+-    sessionRouter,
+-    logger,
+-  })
+-
+   if (input.connectorExtensionOptions) {
+-    client.setConnectionConfig(
++    connectorClient.setConnectionConfig(
+       getConnectionConfig(input.connectorExtensionOptions),
+     )
+   } else if (input.radixConnectConfiguration) {
+-    client.setConnectionConfig(
++    connectorClient.setConnectionConfig(
+       getConnectionConfig({
+         radixConnectConfiguration: input.radixConnectConfiguration,
+       } as ConnectorExtensionOptions),
+     )
+   }
+-  return client
++  return WalletConnectionClient({
++    messagesRouter,
++    connectorClient,
++    syncClient,
++    connectionPassword: input.connection.password,
++    walletPublicKey: input.connection.walletPublicKey,
++    sessionRouter,
++    logger,
++  })
+ }
+diff --git a/src/chrome/offscreen/wallet-connection/message-handler.ts b/src/chrome/offscreen/wallet-connection/message-handler.ts
+index de7f093..ba34d49 100644
+--- a/src/chrome/offscreen/wallet-connection/message-handler.ts
++++ b/src/chrome/offscreen/wallet-connection/message-handler.ts
+@@ -1,3 +1,5 @@
++import { isFirefoxConnector } from 'firefox/platform'
++import { safeParse } from 'valibot'
+ import { createMessage } from 'chrome/messages/create-message'
+ import { MessagesRouter } from 'chrome/offscreen/wallet-connection/messages-router'
+ import { ResultAsync, errAsync, okAsync } from 'neverthrow'
+@@ -8,10 +10,12 @@ import {
+   LedgerResponse,
+   LinkClientInteraction,
+   isLedgerRequest,
++  createLedgerErrorResponse,
+ } from 'ledger/schemas'
+ import { sendMessage } from 'chrome/helpers/send-message'
+ import {
+   WalletInteraction,
++  WalletInteractionResponse,
+   WalletInteractionExtensionInteraction,
+ } from '@radixdlt/radix-dapp-toolkit'
+ import {
+@@ -27,7 +31,7 @@ import { SessionRouter } from '../session-router'
+ const isExtensionMessage = (
+   message: any,
+ ): message is AccountListMessage | LinkClientInteraction =>
+-  ['accountList', 'linkClient'].includes(message.discriminator)
++  ['accountList', 'linkClient'].includes(message?.discriminator)
+ 
+ export type WalletConnectionMessageHandler = ReturnType<
+   typeof WalletConnectionMessageHandler
+@@ -58,6 +62,17 @@ export const WalletConnectionMessageHandler = (input: {
+       // Message from wallet to extension (incldues ledger, dApp and accountList message)
+       case messageDiscriminator.walletMessage: {
+         if (isLedgerRequest(message.data)) {
++          if (isFirefoxConnector) {
++            return extensionToWalletQueue
++              .add(
++                createLedgerErrorResponse(
++                  message.data,
++                  'Ledger is unavailable in Radix Firefox Connector',
++                ),
++                message.data.interactionId,
++              )
++              .map(() => ({ sendConfirmation: false }))
++          }
+           return sendMessageWithConfirmation(
+             createMessage.walletToLedger(
+               'offScreen',
+@@ -66,6 +81,14 @@ export const WalletConnectionMessageHandler = (input: {
+             ),
+           ).map(() => ({ sendConfirmation: false }))
+         } else if (isExtensionMessage(message.data)) {
++          if (isFirefoxConnector) {
++            const schema =
++              message.data.discriminator === 'accountList'
++                ? AccountListMessage
++                : LinkClientInteraction
++            if (!schema.safeParse(message.data).success)
++              return errAsync({ reason: 'invalidWalletMessage' })
++          }
+           return sendMessageWithConfirmation(
+             createMessage.walletToExtension(
+               'offScreen',
+@@ -74,6 +97,11 @@ export const WalletConnectionMessageHandler = (input: {
+             ),
+           ).map(() => ({ sendConfirmation: false }))
+         } else {
++          if (
++            isFirefoxConnector &&
++            !safeParse(WalletInteractionResponse, message.data).success
++          )
++            return errAsync({ reason: 'invalidWalletResponse' })
+           incomingWalletMessageQueue.add(
+             message.data,
+             message.data.interactionId,
+@@ -111,6 +139,7 @@ export const WalletConnectionMessageHandler = (input: {
+           .add(tabId!, interactionId, {
+             ...metadata,
+             sessionId,
++            requestType: items.discriminator,
+           })
+           .asyncAndThen(() => {
+             const walletPublicKeyForSessionId =
+@@ -153,7 +182,10 @@ export const WalletConnectionMessageHandler = (input: {
+         const { interactionId, metadata, items } = walletInteraction
+ 
+         return messagesRouter
+-          .add(tabId!, interactionId, metadata)
++          .add(tabId!, interactionId, {
++            ...metadata,
++            requestType: items.discriminator,
++          })
+           .asyncAndThen(() => {
+             if (walletInteraction.items.discriminator === 'cancelRequest') {
+               return dAppRequestQueue
+@@ -187,6 +219,15 @@ export const WalletConnectionMessageHandler = (input: {
+           .getByInteractionId(message.data.interactionId)
+           .mapErr(() => ({ reason: 'tabIdNotFound' }))
+           .andThen((metadata) => {
++            const responseType = message.data.items?.discriminator
++            if (
++              isFirefoxConnector &&
++              message.data.discriminator === 'success' &&
++              (metadata.requestType === 'transaction') !==
++                (responseType === 'transaction')
++            ) {
++              return errAsync({ reason: 'unexpectedWalletResponse' })
++            }
+             sendMessage(
+               // this is for background script to handle notifications
+               createMessage.walletResponse('offScreen', {
+diff --git a/src/chrome/offscreen/wallet-connection/messages-router.ts b/src/chrome/offscreen/wallet-connection/messages-router.ts
+index 6469653..a0a4d1b 100644
+--- a/src/chrome/offscreen/wallet-connection/messages-router.ts
++++ b/src/chrome/offscreen/wallet-connection/messages-router.ts
+@@ -7,6 +7,7 @@ type Item = {
+   origin: string
+   networkId: number
+   sessionId?: string
++  requestType?: string
+ }
+ 
+ export const MessagesRouter = () => {
+@@ -19,10 +20,17 @@ export const MessagesRouter = () => {
+       origin: string
+       networkId: number
+       sessionId?: string
++      requestType?: string
+     },
+   ) => {
+-    const { origin, networkId, sessionId } = metadata
+-    store.set(interactionId, { tabId, origin, networkId, sessionId })
++    const { origin, networkId, sessionId, requestType } = metadata
++    store.set(interactionId, {
++      tabId,
++      origin,
++      networkId,
++      sessionId,
++      requestType,
++    })
+     return ok(undefined)
+   }
+ 
+diff --git a/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts b/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts
+index d27e9b4..ff79cef 100644
+--- a/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts
++++ b/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts
+@@ -1,3 +1,5 @@
++import { isFirefoxConnector } from 'firefox/platform'
++import { listenLocally } from 'firefox/transport'
+ import {
+   ConnectionConfig,
+   ConnectorClient,
+@@ -171,7 +173,13 @@ export const WalletConnectionClient = ({
+     messageClient.onMessage(message, sender.tab?.id)
+   }
+ 
+-  chrome.runtime.onMessage.addListener(chromeMessageListener)
++  const unlisten = isFirefoxConnector
++    ? listenLocally('offScreen', chromeMessageListener)
++    : (() => {
++        chrome.runtime.onMessage.addListener(chromeMessageListener)
++        return () =>
++          chrome.runtime.onMessage.removeListener(chromeMessageListener)
++      })()
+ 
+   connectorClient.connect()
+ 
+@@ -183,7 +191,7 @@ export const WalletConnectionClient = ({
+       dAppRequestQueue.destroy()
+       extensionToWalletQueue.destroy()
+       incomingWalletMessageQueue.destroy()
+-      chrome.runtime.onMessage.removeListener(chromeMessageListener)
++      unlisten()
+     },
+     update: (connection: Connection) => {
+       logger.settings.name = `[WCC]:[${connection.walletName}]`
+diff --git a/src/config.ts b/src/config.ts
+index 91c4d30..c4d7ee6 100644
+--- a/src/config.ts
++++ b/src/config.ts
+@@ -1,3 +1,4 @@
++import { isFirefoxConnector } from 'firefox/platform'
+ import { LogLevelNumbers } from 'loglevel'
+ import packageJson from '../package.json'
+ import './buffer-shim'
+@@ -54,22 +55,24 @@ const githubRefName = import.meta.env.VITE_GITHUB_REF_NAME || ''
+ export const isDevMode = import.meta.env.VITE_DEV_TOOLS === 'true'
+ 
+ export const isPublicRelease =
+-  githubRefName === 'main' || githubRefName.includes('release/')
++  !isFirefoxConnector &&
++  (githubRefName === 'main' || githubRefName.includes('release/'))
+ 
+-export const defaultRadixConnectConfig = isPublicRelease
+-  ? 'production'
+-  : 'development'
++export const defaultRadixConnectConfig =
++  isFirefoxConnector || isPublicRelease ? 'production' : 'development'
+ 
+ export const defaultConnectionConfig: ConnectionConfig = {
+   turnServers: radixConnectConfig[defaultRadixConnectConfig].turnServers,
+   signalingServerBaseUrl:
+-    import.meta.env.VITE_APP_SIGNALING_SERVER_BASE_URL ||
++    (!isFirefoxConnector &&
++      import.meta.env.VITE_APP_SIGNALING_SERVER_BASE_URL) ||
+     radixConnectConfig[defaultRadixConnectConfig].signalingServerBaseUrl,
+ }
+ 
+ export const getConnectionConfig = (
+   options: ConnectorExtensionOptions,
+ ): Required<ConnectionConfig> => {
++  if (isFirefoxConnector) return radixConnectConfig.production
+   if (
+     options.radixConnectConfiguration === 'custom' &&
+     options.customSignalingServerUrl
+@@ -89,7 +92,9 @@ export const getConnectionConfig = (
+ 
+ export const config = {
+   environment: process.env.NODE_ENV,
+-  logLevel: (import.meta.env.VITE_APP_LOG_LEVEL || 0) as LogLevelNumbers,
++  logLevel: (isFirefoxConnector
++    ? 5
++    : import.meta.env.VITE_APP_LOG_LEVEL || 0) as LogLevelNumbers,
+   version,
+   secrets: {
+     connectionPasswordByteLength: 32,
+diff --git a/src/firefox/background.html b/src/firefox/background.html
+new file mode 100644
+index 0000000..60b73fd
+--- /dev/null
++++ b/src/firefox/background.html
+@@ -0,0 +1,10 @@
++<!doctype html>
++<html lang="en">
++  <head>
++    <meta charset="utf-8" />
++    <title>Radix Firefox Connector</title>
++  </head>
++  <body>
++    <script type="module" src="./background.ts"></script>
++  </body>
++</html>
+diff --git a/src/firefox/background.ts b/src/firefox/background.ts
+new file mode 100644
+index 0000000..9fb346e
+--- /dev/null
++++ b/src/firefox/background.ts
+@@ -0,0 +1,125 @@
++import { createMessage } from 'chrome/messages/create-message'
++import type { Message } from 'chrome/messages/_types'
++import { getConnections, hasConnections } from 'chrome/helpers/get-connections'
++import { getSessionRouterData } from 'chrome/offscreen/session-router'
++import { getExtensionOptions, setConnectorExtensionOptions } from 'options'
++import { startBackground } from 'chrome/background/background'
++import { openParingPopup } from 'chrome/helpers/open-pairing-popup'
++import { startConnectionEngine } from 'chrome/offscreen/offscreen'
++import { deliverLocally, enableLocalTransport } from './transport'
++import { InteractionRegistry, validateDappMessage } from './stokenet'
++import { webExtension } from './platform'
++
++enableLocalTransport()
++const router = startBackground()
++const { messageClient: engine } = startConnectionEngine()
++const registerInteraction = InteractionRegistry()
++
++const ready = (async () => {
++  const options = await getExtensionOptions().unwrapOr(undefined)
++  if (options) {
++    await setConnectorExtensionOptions(options)
++    await engine.handleMessage(
++      createMessage.setConnectorExtensionOptions('background', options),
++    )
++  }
++  const sessions = await getSessionRouterData().unwrapOr({})
++  await engine.handleMessage(
++    createMessage.setSessionRouterData(sessions, 'background'),
++  )
++  const connections = await getConnections().unwrapOr({})
++  await engine.handleMessage(
++    createMessage.setConnections('background', connections),
++  )
++})()
++
++webExtension.runtime.onMessage.addListener((message, sender, reply) => {
++  if (sender.id !== webExtension.runtime.id || !message) return
++
++  if (message.type === 'firefoxToolbarLaunch' &&
++      sender.url === webExtension.runtime.getURL('src/firefox/launcher.html')) {
++    void openParingPopup().match(
++      () => reply({ opened: true }),
++      () => reply({ opened: false }),
++    )
++    return true
++  }
++
++  if (sender.tab?.id === undefined) {
++    if (
++      sender.url?.startsWith(webExtension.runtime.getURL('')) &&
++      message.discriminator === 'log'
++    ) {
++      deliverLocally(message as Message)
++    }
++    return
++  }
++
++  if (sender.frameId !== 0 || !sender.url) return
++  const url = new URL(sender.url)
++  if (
++    url.protocol !== 'https:' &&
++    !(
++      url.protocol === 'http:' &&
++      ['localhost', '127.0.0.1'].includes(url.hostname)
++    )
++  )
++    return
++  const tabId = sender.tab.id
++
++  if (message.type === 'firefoxPublicRequest') {
++    const data = message.data
++    const metadata = {
++      tabId,
++      origin: url.origin,
++      caller: 'contentScript' as const,
++    }
++    void ready
++      .then(async () => {
++        if (data?.discriminator === 'openPopup')
++          await router.public.openPopup({ data, metadata })
++        if (data?.discriminator === 'extensionStatus')
++          await router.public.extensionStatus({ data, metadata })
++        reply()
++      })
++      .catch(() => reply())
++    return true
++  }
++
++  if (message.source !== 'contentScript') return
++  if (
++    message.discriminator === 'confirmation' &&
++    typeof message.messageId === 'string'
++  ) {
++    deliverLocally(message as Message, sender)
++    return
++  }
++
++  if (!validateDappMessage(message as Message, url.origin)) {
++    reply({ accepted: false })
++    return
++  }
++
++  void ready
++    .then(async () => {
++      const accepted = registerInteraction(
++        message as Message,
++        tabId,
++        url.origin,
++      )
++      if (accepted && !(await hasConnections().unwrapOr(false))) {
++        reply({ accepted: false, error: 'walletNotLinked' })
++        void router.public
++          .openPopup({
++            data: { discriminator: 'openPopup' },
++            metadata: { tabId, origin: url.origin, caller: 'contentScript' },
++          })
++          .catch(() => undefined)
++        return
++      }
++      if (accepted) deliverLocally(message as Message, sender)
++      reply({ accepted })
++    })
++    .catch(() => reply({ accepted: false }))
++  return true
++})
+diff --git a/src/firefox/internal-transport.d.mts b/src/firefox/internal-transport.d.mts
+new file mode 100644
+index 0000000..abb463b
+--- /dev/null
++++ b/src/firefox/internal-transport.d.mts
+@@ -0,0 +1,12 @@
++import type { Message } from 'chrome/messages/_types'
++
++export type Endpoint = {
++  subscribe(handler: (message: Message, tabId?: number) => void): () => void
++  send(message: Message, tabId?: number): Promise<void>
++}
++
++export function createInternalTransport(): {
++  background: Endpoint
++  offscreen: Endpoint
++  close(): void
++}
+diff --git a/src/firefox/manifest.json b/src/firefox/manifest.json
+new file mode 100644
+index 0000000..2817912
+--- /dev/null
++++ b/src/firefox/manifest.json
+@@ -0,0 +1,45 @@
++{
++  "manifest_version": 2,
++  "name": "Radix Connector – Stokenet Test",
++  "version": "0.1.15",
++  "description": "Independent Firefox Connector for Radix Wallet – Stokenet Test Version.",
++  "browser_specific_settings": {
++    "gecko": {
++      "id": "stokenet-test@radix-firefox-connector.invalid",
++      "strict_min_version": "128.0"
++    }
++  },
++  "browser_action": {
++    "default_title": "Radix Connector – Stokenet Test",
++    "default_popup": "src/firefox/launcher.html"
++  },
++  "background": {
++    "page": "src/firefox/background.html",
++    "persistent": true
++  },
++  "content_scripts": [
++    {
++      "matches": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
++      "js": ["content-script.js"],
++      "run_at": "document_idle"
++    }
++  ],
++  "options_ui": {
++    "page": "src/options/index.html",
++    "open_in_tab": true
++  },
++  "permissions": [
++    "storage",
++    "tabs",
++    "notifications",
++    "contextMenus",
++    "idle",
++    "https://babylon-stokenet-gateway.radixdlt.com/*"
++  ],
++  "content_security_policy": "script-src 'self'; object-src 'none'; connect-src 'self' wss://signaling-server.radixdlt.com https://babylon-stokenet-gateway.radixdlt.com",
++  "icons": {
++    "16": "radix-icon_16x16.png",
++    "48": "radix-icon_48x48.png",
++    "128": "radix-icon_128x128.png"
++  }
++}
+diff --git a/src/firefox/message-client-adapter.d.mts b/src/firefox/message-client-adapter.d.mts
+new file mode 100644
+index 0000000..aebdcda
+--- /dev/null
++++ b/src/firefox/message-client-adapter.d.mts
+@@ -0,0 +1,7 @@
++import type { Message } from 'chrome/messages/_types'
++import type { Endpoint } from './internal-transport.mjs'
++
++export function attachMessageClient(
++  endpoint: Endpoint,
++  client: { onMessage(message: Message, tabId?: number): void },
++): () => void
+diff --git a/src/firefox/platform.ts b/src/firefox/platform.ts
+new file mode 100644
+index 0000000..dc81967
+--- /dev/null
++++ b/src/firefox/platform.ts
+@@ -0,0 +1,15 @@
++export const isFirefoxConnector =
++  import.meta.env.VITE_FIREFOX_CONNECTOR === 'true'
++
++// Firefox exposes its promise-based WebExtension API under `browser`.
++declare const browser: typeof chrome
++export const webExtension = isFirefoxConnector ? browser : chrome
++
++declare function cloneInto<T>(value: T, target: Window): T
++
++export const dispatchDappEvent = (type: string, detail: unknown) =>
++  window.dispatchEvent(
++    new CustomEvent(type, {
++      detail: isFirefoxConnector ? cloneInto(detail, window) : detail,
++    }),
++  )
+diff --git a/src/firefox/stokenet.spec.ts b/src/firefox/stokenet.spec.ts
+new file mode 100644
+index 0000000..e9fb37a
+--- /dev/null
++++ b/src/firefox/stokenet.spec.ts
+@@ -0,0 +1,266 @@
++import { defaultConnectionConfig, getConnectionConfig } from 'config'
++import { defaultConnectorExtensionOptions } from 'options'
++import { z } from 'zod'
++import { describe, expect, it, vi } from 'vitest'
++import { okAsync } from 'neverthrow'
++import { safeParse } from 'valibot'
++import { WalletInteractionResponse } from '@radixdlt/radix-dapp-toolkit'
++import { mockDeep } from 'vitest-mock-extended'
++import type { WalletInteraction } from '@radixdlt/radix-dapp-toolkit'
++import type { Queue } from 'queues/queue'
++import type { LedgerResponse } from 'ledger/schemas'
++import { createMessage } from 'chrome/messages/create-message'
++import { MessagesRouter } from 'chrome/offscreen/wallet-connection/messages-router'
++import { WalletConnectionMessageHandler } from 'chrome/offscreen/wallet-connection/message-handler'
++import { SessionRouter } from 'chrome/offscreen/session-router'
++import { InteractionRegistry, validateDappMessage } from './stokenet'
++
++vi.mock('firefox/platform', () => ({
++  isFirefoxConnector: true,
++  webExtension: chrome,
++}))
++
++const origin = 'https://dapp.example'
++const interaction = {
++  interactionId: 'stokenet-transaction',
++  metadata: {
++    origin,
++    networkId: 2,
++    version: 2,
++    dAppDefinitionAddress: 'account_tdx_2_test',
++  },
++  items: {
++    discriminator: 'transaction',
++    send: { transactionManifest: 'DROP_ALL_PROOFS;', version: 1 },
++  },
++} as const
++
++// The pinned toolkit declarations infer Valibot 0.x optional keys as required
++// with Valibot 1.x. Keep the fixture representative of the actual wire data.
++const walletInteraction = interaction as WalletInteraction
++const request = createMessage.walletInteraction({
++  interaction: walletInteraction,
++  interactionId: interaction.interactionId,
++  discriminator: 'walletInteraction',
++  sessionId: 'session-id',
++})
++
++const queued = <T>(data: T, id: string) =>
++  okAsync({
++    interaction: 'addJob' as const,
++    interactionId: id,
++    jobId: id,
++    job: {
++      id,
++      data,
++      status: 'pending' as const,
++      numberOfRetries: 0,
++      createdAt: 0,
++      updatedAt: 0,
++      canceled: false,
++    },
++  })
++
++describe('Firefox Stokenet wallet routing', () => {
++  it('uses the default Radix Wallet relay even with saved development options', () => {
++    const expected = 'wss://signaling-server.radixdlt.com'
++    expect(defaultConnectionConfig.signalingServerBaseUrl).toBe(expected)
++    expect(
++      getConnectionConfig({
++        ...defaultConnectorExtensionOptions,
++        radixConnectConfiguration: 'development',
++      }).signalingServerBaseUrl,
++    ).toBe(expected)
++  })
++
++  it('disables Zod dynamic compilation for Firefox extension CSP', () => {
++    expect(z.config().jitless).toBe(true)
++  })
++
++  it('accepts a Stokenet request bound to the browser origin and rejects Mainnet and mismatched IDs', () => {
++    expect(validateDappMessage(request, origin)).toBe(true)
++    expect(validateDappMessage(request, 'https://other.example')).toBe(false)
++    expect(
++      validateDappMessage(
++        createMessage.walletInteraction({
++          ...request.interaction,
++          interaction: {
++            ...walletInteraction,
++            metadata: { ...interaction.metadata, networkId: 1 },
++          },
++        }),
++        origin,
++      ),
++    ).toBe(false)
++    expect(
++      validateDappMessage(
++        createMessage.walletInteraction({
++          ...request.interaction,
++          interactionId: 'other-id',
++        }),
++        origin,
++      ),
++    ).toBe(false)
++  })
++
++  it('preserves Radix account authorization and challenge proof wire shapes', () => {
++    const { interactionId, metadata } = interaction
++    const challenge = 'test-challenge'
++    const authorization = {
++      interactionId,
++      metadata,
++      items: {
++        discriminator: 'authorizedRequest',
++        auth: { discriminator: 'loginWithChallenge', challenge },
++        oneTimeAccounts: {
++          numberOfAccounts: { quantifier: 'atLeast', quantity: 1 },
++        },
++      },
++    } as const
++    expect(
++      validateDappMessage(
++        createMessage.dAppRequest(
++          'contentScript',
++          authorization as WalletInteraction,
++        ),
++        origin,
++      ),
++    ).toBe(true)
++
++    const response = {
++      discriminator: 'success',
++      interactionId,
++      items: {
++        discriminator: 'authorizedRequest',
++        auth: {
++          discriminator: 'loginWithChallenge',
++          persona: { identityAddress: 'identity_tdx_2_test', label: 'Test' },
++          challenge,
++          proof: {
++            publicKey: 'key',
++            signature: 'signature',
++            curve: 'curve25519',
++          },
++        },
++        oneTimeAccounts: {
++          accounts: [
++            {
++              address: 'account_tdx_2_test',
++              label: 'Test account',
++              appearanceId: 0,
++            },
++          ],
++        },
++      },
++    }
++    const result = safeParse(WalletInteractionResponse, response)
++    expect(result.success && result.output).toEqual(response)
++
++    const { proof, ...missingProof } = response.items.auth
++    expect(
++      safeParse(WalletInteractionResponse, {
++        ...response,
++        items: { ...response.items, auth: missingProof },
++      }).success,
++    ).toBe(false)
++  })
++
++  it('rejects duplicate IDs and cancellations from another tab or origin', () => {
++    const register = InteractionRegistry()
++    const cancellation = createMessage.cancelWalletInteraction({
++      discriminator: 'cancelWalletInteraction',
++      interactionId: interaction.interactionId,
++      metadata: interaction.metadata,
++    })
++    expect(register(request, 5, origin)).toBe(true)
++    expect(register(request, 5, origin)).toBe(false)
++    expect(register(cancellation, 6, origin)).toBe(false)
++    expect(register(cancellation, 5, 'https://other.example')).toBe(false)
++    expect(register(cancellation, 5, origin)).toBe(true)
++    expect(register(cancellation, 5, origin)).toBe(false)
++  })
++
++  it('queues a wallet transaction, routes its response to the originating tab, and rejects Ledger', async () => {
++    const dAppRequestQueue = mockDeep<Queue<WalletInteraction>>()
++    const extensionToWalletQueue = mockDeep<Queue<LedgerResponse>>()
++    const incomingWalletMessageQueue = mockDeep<Queue>()
++    dAppRequestQueue.add.mockImplementation(queued)
++    extensionToWalletQueue.add.mockImplementation(queued)
++    incomingWalletMessageQueue.add.mockImplementation(queued)
++    const handler = WalletConnectionMessageHandler({
++      messagesRouter: MessagesRouter(),
++      sessionRouter: SessionRouter(),
++      walletPublicKey: 'test-wallet',
++      dAppRequestQueue,
++      extensionToWalletQueue,
++      incomingWalletMessageQueue,
++    })
++    const send = vi.fn(() => okAsync(undefined))
++
++    expect((await handler(request, send, 5)).isOk()).toBe(true)
++    expect(dAppRequestQueue.add).toHaveBeenCalledWith(
++      interaction,
++      interaction.interactionId,
++    )
++
++    const response = {
++      discriminator: 'success',
++      interactionId: interaction.interactionId,
++      items: {
++        discriminator: 'transaction',
++        send: { transactionIntentHash: 'txid_tdx_2_test' },
++      },
++    }
++
++    expect(
++      (
++        await handler(createMessage.walletMessage('wallet', response), send)
++      ).isOk(),
++    ).toBe(true)
++    expect(incomingWalletMessageQueue.add).toHaveBeenCalledWith(
++      response,
++      interaction.interactionId,
++    )
++    expect(
++      (
++        await handler(
++          createMessage.incomingWalletMessage('wallet', response),
++          send,
++        )
++      ).isOk(),
++    ).toBe(true)
++    expect(send).toHaveBeenCalledWith(
++      expect.objectContaining({
++        discriminator: 'walletResponse',
++        data: expect.objectContaining({
++          walletResponse: response,
++          metadata: expect.objectContaining({ origin, networkId: 2 }),
++        }),
++      }),
++      5,
++    )
++
++    const ledgerRequest = {
++      discriminator: 'getDeviceInfo',
++      interactionId: 'ledger-test',
++    }
++    expect(
++      (
++        await handler(
++          createMessage.walletMessage('wallet', ledgerRequest),
++          send,
++        )
++      ).isOk(),
++    ).toBe(true)
++    expect(extensionToWalletQueue.add).toHaveBeenCalledWith(
++      {
++        ...ledgerRequest,
++        error: {
++          code: 0,
++          message: 'Ledger is unavailable in Radix Firefox Connector',
++        },
++      },
++      'ledger-test',
++    )
++  })
++})
+diff --git a/src/firefox/stokenet.ts b/src/firefox/stokenet.ts
+new file mode 100644
+index 0000000..f03b6e5
+--- /dev/null
++++ b/src/firefox/stokenet.ts
+@@ -0,0 +1,104 @@
++import type { Message } from 'chrome/messages/_types'
++import { safeParse } from 'valibot'
++import {
++  ExtenstionInteractionOptionalOrigin,
++  WalletInteractionWithOptionalOrigin,
++} from 'chrome/dapp/schemas'
++
++export const stokenetNetworkId = 2
++
++export const validateDappMessage = (message: Message, origin: string) => {
++  switch (message.discriminator) {
++    case 'dAppRequest':
++      return (
++        safeParse(WalletInteractionWithOptionalOrigin, message.data).success &&
++        message.data.metadata.origin === origin &&
++        message.data.metadata.networkId === stokenetNetworkId
++      )
++    case 'walletInteraction':
++      return (
++        safeParse(ExtenstionInteractionOptionalOrigin, message.interaction)
++          .success &&
++        message.interaction.interactionId ===
++          message.interaction.interaction?.interactionId &&
++        message.interaction.interaction.metadata.origin === origin &&
++        message.interaction.interaction.metadata.networkId === stokenetNetworkId
++      )
++    case 'cancelWalletInteraction':
++      return (
++        safeParse(ExtenstionInteractionOptionalOrigin, message.interaction)
++          .success &&
++        message.interaction.metadata.origin === origin &&
++        message.interaction.metadata.networkId === stokenetNetworkId
++      )
++    default:
++      return false
++  }
++}
++
++// A cancellation may only affect an interaction from the same tab, origin
++// and session. Keep completed IDs for the lifetime of the background page.
++export const InteractionRegistry = () => {
++  const requests = new Map<
++    string,
++    { tabId: number; origin: string; sessionId?: string; cancelled: boolean }
++  >()
++
++  return (message: Message, tabId: number, origin: string) => {
++    if (message.discriminator === 'dAppRequest') {
++      const { interactionId, items } = message.data
++      return register(
++        interactionId,
++        undefined,
++        items.discriminator === 'cancelRequest',
++      )
++    }
++    if (
++      message.discriminator === 'walletInteraction' ||
++      message.discriminator === 'cancelWalletInteraction'
++    ) {
++      const { interactionId } = message.interaction
++      const sessionId =
++        message.discriminator === 'walletInteraction'
++          ? message.interaction.sessionId
++          : undefined
++      return register(
++        interactionId,
++        sessionId,
++        message.discriminator === 'cancelWalletInteraction' ||
++          (message.discriminator === 'walletInteraction' &&
++            message.interaction.interaction.items.discriminator ===
++              'cancelRequest'),
++      )
++    }
++    return false
++
++    function register(
++      interactionId: string,
++      sessionId: string | undefined,
++      cancel: boolean,
++    ) {
++      const request = requests.get(interactionId)
++      if (cancel) {
++        if (
++          !request ||
++          request.cancelled ||
++          request.tabId !== tabId ||
++          request.origin !== origin ||
++          (sessionId !== undefined && request.sessionId !== sessionId)
++        )
++          return false
++        request.cancelled = true
++      } else {
++        if (request || requests.size >= 10_000) return false
++        requests.set(interactionId, {
++          tabId,
++          origin,
++          sessionId,
++          cancelled: false,
++        })
++      }
++      return true
++    }
++  }
++}
+diff --git a/src/firefox/transport.ts b/src/firefox/transport.ts
+new file mode 100644
+index 0000000..1faea2e
+--- /dev/null
++++ b/src/firefox/transport.ts
+@@ -0,0 +1,59 @@
++import type { Message } from 'chrome/messages/_types'
++import { createInternalTransport } from './internal-transport.mjs'
++import { attachMessageClient } from './message-client-adapter.mjs'
++
++type Listener = (message: Message, sender: chrome.runtime.MessageSender) => void
++type Source = 'background' | 'offScreen'
++const listeners = new Set<{ source: Source; listener: Listener }>()
++let installed = false
++const transport = createInternalTransport()
++
++const deliver = (
++  message: Message,
++  sender: chrome.runtime.MessageSender,
++  recipient?: Source,
++) => {
++  for (const { source, listener } of [...listeners]) {
++    if (recipient === undefined || source === recipient)
++      listener(message, sender)
++  }
++}
++
++export const enableLocalTransport = () => {
++  if (installed)
++    throw new Error('Firefox background transport is already enabled')
++  attachMessageClient(transport.background, {
++    onMessage: (message) => deliver(message, {}, 'background'),
++  })
++  attachMessageClient(transport.offscreen, {
++    onMessage: (message) => deliver(message, {}, 'offScreen'),
++  })
++  installed = true
++}
++
++export const hasLocalTransport = () => installed
++
++export const listenLocally = (source: Source, listener: Listener) => {
++  const entry = { source, listener }
++  listeners.add(entry)
++  return () => listeners.delete(entry)
++}
++
++// Only the Firefox background entry hands validated browser messages to the
++// local clients. Internal messages use peer capabilities to avoid self-delivery.
++export const deliverLocally = (
++  message: Message,
++  sender: chrome.runtime.MessageSender = {},
++) => deliver(message, sender)
++
++export const sendLocally = async (message: Message) => {
++  if (message.source === 'background') return transport.background.send(message)
++  if (message.source === 'offScreen') return transport.offscreen.send(message)
++  if (
++    message.discriminator === 'log' ||
++    message.discriminator === 'restartConnector'
++  ) {
++    return deliver(message, {}, 'offScreen')
++  }
++  throw new Error('Invalid local connector message')
++}
+diff --git a/src/firefox/webrtc-build.ts b/src/firefox/webrtc-build.ts
+new file mode 100644
+index 0000000..5a03fb0
+--- /dev/null
++++ b/src/firefox/webrtc-build.ts
+@@ -0,0 +1,44 @@
++import type { Plugin } from 'vite'
++
++export function firefoxWebRtcCompatibility(): Plugin {
++  return {
++    name: 'firefox-radix-webrtc',
++    enforce: 'pre',
++    transform(source, id) {
++      if (
++        !id.endsWith(
++          '/@radixdlt/radix-connect-webrtc/dist/radix-connect-webrtc.mjs',
++        )
++      )
++        return
++
++      const offer =
++        'subscriptions.add(signalingClient.remoteClientConnected$\n                .pipe(switchMap(() => createOffer()'
++      const candidates =
++        'merge(onLocalOffer$, onLocalAnswer$, onLocalIceCandidate$)'
++      if (
++        source.split(offer).length !== 2 ||
++        source.split(candidates).length !== 2
++      )
++        throw new Error(
++          'Review Firefox negotiation ordering for the changed Radix WebRTC SDK',
++        )
++
++      return (
++        source
++          // The socket can learn the remote client before Firefox dispatches
++          // negotiationneeded. Read the current peer rather than waiting for its next event.
++          .replace(
++            offer,
++            'subscriptions.add(signalingClient.subjects.targetClientIdSubject\n                .pipe(filter(Boolean), first(), switchMap(() => createOffer()',
++          )
++          // Firefox can trickle candidates before the offer or answer is queued.
++          // Android applies candidates to its remote description as they arrive.
++          .replace(
++            candidates,
++            'merge(onLocalOffer$, onLocalAnswer$, onLocalIceCandidate$.pipe(concatMap((candidate) => merge(onLocalOffer$, onLocalAnswer$).pipe(first(), map(() => candidate)))))',
++          )
++      )
++    },
++  }
++}
+diff --git a/src/firefox/webrtc.spec.ts b/src/firefox/webrtc.spec.ts
+new file mode 100644
+index 0000000..bc6894d
+--- /dev/null
++++ b/src/firefox/webrtc.spec.ts
+@@ -0,0 +1,78 @@
++import { ConnectorClient } from '@radixdlt/radix-connect-webrtc'
++import { Buffer } from 'buffer'
++import { describe, expect, it, vi } from 'vitest'
++
++describe('Firefox WebRTC signaling order', () => {
++  it('offers to a wallet already present and sends the offer before a queued candidate', async () => {
++    const sent: string[] = []
++    const socket = {
++      readyState: 1,
++      CLOSED: 3,
++      CLOSING: 2,
++      onmessage: (_event: { data: string }) => {},
++      send(data: string) {
++        const { method, requestId } = JSON.parse(data)
++        sent.push(method)
++        queueMicrotask(() =>
++          this.onmessage({
++            data: JSON.stringify({ info: 'confirmation', requestId }),
++          }),
++        )
++      },
++      removeEventListener() {},
++      close() {},
++    }
++    const candidate = { candidate: 'fixture', sdpMid: '0', sdpMLineIndex: 0 }
++    const peer = {
++      onnegotiationneeded: () => {},
++      onicecandidate: (_event: { candidate: typeof candidate }) => {},
++      localDescription: { type: 'offer', sdp: 'fixture' },
++      createOffer: async () => ({ type: 'offer', sdp: 'fixture' }),
++      setLocalDescription: async () => {},
++      createDataChannel: () => ({ removeEventListener() {} }),
++      removeEventListener() {},
++      close() {},
++    }
++    class WebSocketFixture {
++      constructor() {
++        return socket
++      }
++    }
++    class PeerFixture {
++      constructor() {
++        return peer
++      }
++    }
++    const client = ConnectorClient({
++      source: 'extension',
++      target: 'wallet',
++      isInitiator: true,
++      dependencies: {
++        WebSocket: WebSocketFixture as unknown as typeof WebSocket,
++        WebRTC: {
++          RTCPeerConnection: PeerFixture as unknown as typeof RTCPeerConnection,
++          RTCSessionDescription: class {} as unknown as typeof RTCSessionDescription,
++          RTCIceCandidate: class {} as typeof RTCIceCandidate,
++        },
++      },
++    })
++    try {
++      client.setConnectionConfig({
++        signalingServerBaseUrl: 'wss://fixture.invalid',
++      })
++      await client.setConnectionPassword(Buffer.alloc(32, 1))
++      client.connect()
++      socket.onmessage({
++        data: JSON.stringify({
++          info: 'remoteClientIsAlreadyConnected',
++          remoteClientId: 'fixture-wallet',
++        }),
++      })
++      peer.onicecandidate({ candidate })
++      peer.onnegotiationneeded()
++      await vi.waitFor(() => expect(sent).toEqual(['offer', 'iceCandidate']))
++    } finally {
++      client.destroy()
++    }
++  })
++})
+diff --git a/src/ledger/schemas.ts b/src/ledger/schemas.ts
+index cb3979b..f814639 100644
+--- a/src/ledger/schemas.ts
++++ b/src/ledger/schemas.ts
+@@ -1,5 +1,9 @@
+ import { z, literal, object, string, union, boolean, number } from 'zod'
+ import { LedgerErrorCode } from './wrapper/constants'
++import { isFirefoxConnector } from 'firefox/platform'
++
++// Firefox's extension CSP blocks Zod's dynamic compilation probe.
++if (isFirefoxConnector) z.config({ jitless: true })
+ 
+ const curve = union([literal('curve25519'), literal('secp256k1')])
+ 
+diff --git a/src/options/index.ts b/src/options/index.ts
+index 0801da0..ea761f1 100644
+--- a/src/options/index.ts
++++ b/src/options/index.ts
+@@ -29,7 +29,7 @@ export const getSingleOptionValue = <T extends keyof ConnectorExtensionOptions>(
+ ): ResultAsync<ConnectorExtensionOptions[T], never> =>
+   chromeLocalStore
+     .getSingleItem('options')
+-    .map((options) => options?.[key] || defaultConnectorExtensionOptions[key])
++    .map((options) => options?.[key] ?? defaultConnectorExtensionOptions[key])
+     .orElse(() => ok(defaultConnectorExtensionOptions[key]))
+ 
+ export const getShowDAppRequestNotifications = () =>
+diff --git a/src/options/options.tsx b/src/options/options.tsx
+index cb5ec46..bf0e748 100644
+--- a/src/options/options.tsx
++++ b/src/options/options.tsx
+@@ -1,3 +1,4 @@
++import { isFirefoxConnector } from 'firefox/platform'
+ import { Box, Mask } from 'components'
+ import { useEffect, useState } from 'react'
+ import {
+@@ -99,7 +100,8 @@ export const Options = () => {
+                   }
+                   label="Show transaction result desktop notifications"
+                 />
+-                {isPublicRelease && !isDevMode ? null : (
++                {isFirefoxConnector ||
++                (isPublicRelease && !isDevMode) ? null : (
+                   <>
+                     <Divider style={{ margin: '20px 0 20px' }}>
+                       Radix Connect
+diff --git a/src/pairing/components/pairing-header.tsx b/src/pairing/components/pairing-header.tsx
+--- a/src/pairing/components/pairing-header.tsx
++++ b/src/pairing/components/pairing-header.tsx
+@@ -1,13 +1,19 @@
+-import React from 'react'
+-import { Header, Text } from '../../components'
+-
+-type PairingHeaderProps = { header: string; children?: React.ReactNode }
+-
+-export const PairingHeader = ({ header, children }: PairingHeaderProps) => (
+-  <>
+-    <Header mb="lg">{header}</Header>
+-    <Text color="radixGrey2" style={{ color: 'white', lineHeight: '23px' }}>
+-      {children}
+-    </Text>
+-  </>
+-)
++import React from 'react'
++import { isFirefoxConnector } from 'firefox/platform'
++import { Header, Text } from '../../components'
++
++type PairingHeaderProps = { header: string; children?: React.ReactNode }
++
++export const PairingHeader = ({ header, children }: PairingHeaderProps) => (
++  <>
++    <Header mb="lg">{header}</Header>
++    {isFirefoxConnector && (
++      <Text color="radixGrey2" style={{ color: '#ff6262', marginBottom: '23px' }}>
++        Stokenet Test
++      </Text>
++    )}
++    <Text color="radixGrey2" style={{ color: 'white', lineHeight: '23px' }}>
++      {children}
++    </Text>
++  </>
++)
+diff --git a/src/pairing/pairing.tsx b/src/pairing/pairing.tsx
+index e3a858b..4f23359 100644
+--- a/src/pairing/pairing.tsx
++++ b/src/pairing/pairing.tsx
+@@ -1,6 +1,11 @@
++import { isFirefoxConnector } from 'firefox/platform'
+ import { ConnectionPassword } from './components/connection-password'
+ import { useEffect, useState } from 'react'
+-import { ConnectorClient } from '@radixdlt/radix-connect-webrtc'
++import {
++  ConnectorClient,
++  SignalingSubjects,
++  WebRtcSubjects,
++} from '@radixdlt/radix-connect-webrtc'
+ import { logger } from 'utils/logger'
+ import { config, getConnectionConfig } from 'config'
+ import { useConnectionsClient } from './state/connections'
+@@ -12,6 +17,8 @@ import { getLinkingSignatureMessage } from 'crypto/get-linking-message'
+ import { chromeLocalStore } from 'chrome/helpers/chrome-local-store'
+ import { LinkClientInteraction } from 'ledger/schemas'
+ 
++const pairingTimeoutMs = 60_000
++
+ export const Pairing = () => {
+   const [connectionPassword, setConnectionPassword] = useState<
+     string | undefined
+@@ -21,9 +28,25 @@ export const Pairing = () => {
+   const navigate = useNavigate()
+   const [publicKey, setPublicKey] = useState<string>()
+   const [signature, setSignature] = useState<string>()
++  const [attempt, setAttempt] = useState(0)
++  const [pairingStatus, setPairingStatus] = useState(
++    'Connecting to Radix signaling…',
++  )
++  const [pairingFailed, setPairingFailed] = useState(false)
+   useEffect(() => {
+     if (!connectorOptions) return
+ 
++    const subscription = new Subscription()
++    let progress = 'Connecting to Radix signaling…'
++    const updateStatus = (status: string) => {
++      progress = status
++      setPairingStatus(status)
++    }
++
++    setPairingFailed(false)
++    setConnectionPassword(undefined)
++    setSignature(undefined)
++    updateStatus(progress)
+     setPublicKey(connectorOptions.publicKey)
+ 
+     const connectorClient = ConnectorClient({
+@@ -31,7 +54,60 @@ export const Pairing = () => {
+       target: 'wallet',
+       isInitiator: config.webRTC.isInitiator,
+       logger: logger.getSubLogger({ name: 'pairing' }),
+-      negotiationTimeout: 10_000,
++      // Keep the peer alive for the full interactive attempt. The outer
++      // deadline closes it before the SDK watchdog can replace it.
++      negotiationTimeout: isFirefoxConnector
++        ? pairingTimeoutMs + 1_000
++        : 10_000,
++      createWebRtcSubjects: isFirefoxConnector
++        ? () => {
++            const subjects = WebRtcSubjects()
++            subscription.add(
++              subjects.offerSubject.subscribe(() => {
++                updateStatus(
++                  'WebRTC offer created. Waiting for the wallet’s answer…',
++                )
++              }),
++            )
++            subscription.add(
++              subjects.onRemoteDescriptionSuccessSubject.subscribe(
++                (accepted) => {
++                  if (accepted)
++                    updateStatus('Wallet answered. Checking network paths…')
++                },
++              ),
++            )
++            subscription.add(
++              subjects.iceConnectionStateSubject.subscribe((state) => {
++                if (state === 'failed')
++                  updateStatus('WebRTC could not find a network path.')
++              }),
++            )
++            return subjects
++          }
++        : undefined,
++      createSignalingSubjects: isFirefoxConnector
++        ? () => {
++            const subjects = SignalingSubjects()
++            subscription.add(
++              subjects.statusSubject.subscribe((status) => {
++                if (status === 'connected')
++                  updateStatus('Waiting for the wallet…')
++              }),
++            )
++            subscription.add(
++              subjects.onErrorSubject.subscribe(() => {
++                updateStatus('Could not reach Radix signaling.')
++              }),
++            )
++            subscription.add(
++              subjects.targetClientIdSubject.subscribe((peer) => {
++                if (peer) updateStatus('Wallet detected. Establishing WebRTC…')
++              }),
++            )
++            return subjects
++          }
++        : undefined,
+     })
+ 
+     connectorClient.setConnectionConfig(getConnectionConfig(connectorOptions))
+@@ -40,12 +116,19 @@ export const Pairing = () => {
+       .generateConnectionPassword()
+       .andThen((buffer) => connectorClient.setConnectionPassword(buffer))
+ 
+-    const subscription = new Subscription()
++    const timeout = isFirefoxConnector
++      ? window.setTimeout(() => {
++          connectorClient.disconnect()
++          setPairingFailed(true)
++          setPairingStatus(`Pairing timed out. Last step: ${progress}`)
++        }, pairingTimeoutMs)
++      : undefined
+ 
+     const linkClientInteraction$ = connectorClient.onMessage$.pipe(
+-      filter(
+-        (message): message is LinkClientInteraction =>
+-          message.discriminator === 'linkClient',
++      filter((message): message is LinkClientInteraction =>
++        isFirefoxConnector
++          ? LinkClientInteraction.safeParse(message).success
++          : message.discriminator === 'linkClient',
+       ),
+     )
+ 
+@@ -72,6 +155,9 @@ export const Pairing = () => {
+       connectorClient.connected$
+         .pipe(
+           filter(Boolean),
++          tap(() =>
++            updateStatus('WebRTC connected. Waiting for wallet confirmation…'),
++          ),
+           switchMap(() =>
+             combineLatest([hexConnectionPassword$, linkClientInteraction$]),
+           ),
+@@ -80,6 +166,7 @@ export const Pairing = () => {
+           connectionsClient
+             .addOrUpdate(password, interaction)
+             .map(({ isKnownConnection }) => {
++              window.clearTimeout(timeout)
+               chromeLocalStore.removeItem('connectionPassword')
+               connectorClient.disconnect()
+               navigate({
+@@ -93,19 +180,35 @@ export const Pairing = () => {
+     connectorClient.connect()
+ 
+     return () => {
++      window.clearTimeout(timeout)
+       connectorClient.destroy()
+       subscription.unsubscribe()
+     }
+-  }, [setConnectionPassword, connectorOptions, connectionsClient])
++  }, [setConnectionPassword, connectorOptions, connectionsClient, attempt])
+ 
+   return (
+     <>
+-      <ConnectionPassword
+-        connectionPassword={connectionPassword}
+-        purpose="general"
+-        publicKey={publicKey}
+-        signature={signature}
+-      />
++      {isFirefoxConnector && pairingFailed && (
++        <div role="status">
++          <p>Pairing failed. Please try again.</p>
++          {pairingFailed && (
++            <button
++              type="button"
++              onClick={() => setAttempt((value) => value + 1)}
++            >
++              Try again
++            </button>
++          )}
++        </div>
++      )}
++      {!pairingFailed && (
++        <ConnectionPassword
++          connectionPassword={connectionPassword}
++          purpose="general"
++          publicKey={publicKey}
++          signature={signature}
++        />
++      )}
+     </>
+   )
+ }
+diff --git a/vite.config.ts b/vite.config.ts
+index cfc3b25..2b1a108 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
+ import { crx, defineManifest } from '@crxjs/vite-plugin'
+ import tsconfigPaths from 'vite-tsconfig-paths'
+ import packageJson from './package.json'
++import { firefoxWebRtcCompatibility } from './src/firefox/webrtc-build'
+ 
+ const { version } = packageJson
+ 
+@@ -45,7 +46,7 @@ const manifest = defineManifest(async () => {
+       default_popup: 'src/pairing/index.html',
+     },
+     background: {
+-      service_worker: `src/chrome/background/background.ts`,
++      service_worker: `src/chrome/background/chromium.ts`,
+       type: 'module',
+     },
+     content_scripts: [
+@@ -68,7 +69,12 @@ const manifest = defineManifest(async () => {
+ })
+ 
+ const buildConfig: UserConfigExport = {
+-  plugins: [react(), crx({ manifest }), tsconfigPaths()],
++  plugins: [
++    react(),
++    crx({ manifest }),
++    tsconfigPaths(),
++    ...(process.env.VITEST ? [firefoxWebRtcCompatibility()] : []),
++  ],
+   resolve: {
+     alias: {
+       stream: 'vite-compatible-readable-stream',
+@@ -105,6 +111,7 @@ export default defineConfig({
+     globals: true,
+     environment: 'jsdom',
+     setupFiles: './src/setup-tests.ts',
++    server: { deps: { inline: ['@radixdlt/radix-connect-webrtc'] } },
+     reporters: ['default'],
+     coverage: {
+       reportsDirectory: './coverage',
+diff --git a/vite.firefox.config.ts b/vite.firefox.config.ts
+new file mode 100644
+index 0000000..ee425c3
+--- /dev/null
++++ b/vite.firefox.config.ts
+@@ -0,0 +1,76 @@
++import { firefoxWebRtcCompatibility } from './src/firefox/webrtc-build'
++import { readFileSync, writeFileSync } from 'node:fs'
++import { relative } from 'node:path'
++import { defineConfig } from 'vite'
++import react from '@vitejs/plugin-react'
++import tsconfigPaths from 'vite-tsconfig-paths'
++
++export default defineConfig(({ mode }) => {
++  const content = mode === 'firefox-content'
++  return {
++    plugins: [
++      react(),
++      tsconfigPaths(),
++      firefoxWebRtcCompatibility(),
++      {
++        name: 'firefox-dependency-inventory',
++        generateBundle(_options, bundle) {
++          const dependencies = new Map<string, string>()
++          for (const chunk of Object.values(bundle)) {
++            if (chunk.type !== 'chunk') continue
++            for (const [module, output] of Object.entries(chunk.modules)) {
++              if (output.renderedLength === 0) continue
++              const location = [
++                ...module.matchAll(/\/node_modules\/((?:@[^/]+\/)?[^/]+)/g),
++              ].pop()
++              if (!location) continue
++              const directory = module
++                .slice(0, location.index! + location[0].length)
++                .replace(/^\0/, '')
++              const { version } = JSON.parse(
++                readFileSync(directory + '/package.json', 'utf8'),
++              )
++              dependencies.set(relative(process.cwd(), directory), version)
++            }
++          }
++          writeFileSync(
++            `dependency-inventory-${mode}.json`,
++            JSON.stringify(
++              Object.fromEntries([...dependencies].sort()),
++              null,
++              2,
++            ) + '\n',
++          )
++        },
++      },
++    ],
++    resolve: { alias: { stream: 'vite-compatible-readable-stream' } },
++    define: {
++      'import.meta.env.VITE_FIREFOX_CONNECTOR': JSON.stringify('true'),
++      'import.meta.env.VITE_DEV_TOOLS': JSON.stringify('false'),
++    },
++    build: {
++      target: 'firefox128',
++      outDir: 'dist-firefox',
++      emptyOutDir: !content,
++      copyPublicDir: !content,
++      rollupOptions: content
++        ? {
++            input: 'src/chrome/content-script/content-script.ts',
++            output: {
++              format: 'iife',
++              entryFileNames: 'content-script.js',
++              inlineDynamicImports: true,
++            },
++          }
++        : {
++            input: {
++              background: 'src/firefox/background.html',
++              launcher: 'src/firefox/launcher.html',
++              pairing: 'src/pairing/index.html',
++              options: 'src/options/index.html',
++            },
++          },
++    },
++  }
++})
+
+diff --git a/src/chrome/helpers/open-pairing-popup.ts b/src/chrome/helpers/open-pairing-popup.ts
+--- a/src/chrome/helpers/open-pairing-popup.ts
++++ b/src/chrome/helpers/open-pairing-popup.ts
+@@ -1,26 +1,109 @@
+-import { createPopupWindow } from 'chrome/helpers/create-popup-window'
+-import { focusWindow } from 'chrome/helpers/focus-window'
+-import { getExtensionTabsByUrl } from 'chrome/helpers/get-extension-tabs-by-url'
+-import { getPopupId } from 'chrome/helpers/get-popup-id'
+-import { setPopupId } from 'chrome/helpers/set-popup-id'
+-import { config } from 'config'
+-import { ok } from 'neverthrow'
+-import { getActiveWindow } from './get-active-window'
+-
+-export const openParingPopup = () =>
+-  getExtensionTabsByUrl(config.popup.pages.pairing)
+-    .andThen((extensionTabs) => ok(extensionTabs.length > 0))
+-    .andThen((isPopupWindowOpen) =>
+-      getActiveWindow().andThen(({ width, left, height, top }) =>
+-        isPopupWindowOpen
+-          ? getPopupId().andThen(focusWindow)
+-          : createPopupWindow(config.popup.pages.pairing, {
+-              width,
+-              left,
+-              height,
+-              top,
+-            }).andThen((popup) => setPopupId(popup?.id)),
+-      ),
+-    )
+-
+-export type OpenParingPopup = typeof openParingPopup
++import { createPopupWindow } from 'chrome/helpers/create-popup-window'
++import { focusWindow } from 'chrome/helpers/focus-window'
++import { getExtensionTabsByUrl } from 'chrome/helpers/get-extension-tabs-by-url'
++import { getPopupId } from 'chrome/helpers/get-popup-id'
++import { setPopupId } from 'chrome/helpers/set-popup-id'
++import { config } from 'config'
++import { ok, ResultAsync } from 'neverthrow'
++import { isFirefoxConnector, webExtension } from 'firefox/platform'
++import { getActiveWindow } from './get-active-window'
++
++const openChromiumPairingPopup = () =>
++  getExtensionTabsByUrl(config.popup.pages.pairing)
++    .andThen((extensionTabs) => ok(extensionTabs.length > 0))
++    .andThen((isPopupWindowOpen) =>
++      getActiveWindow().andThen(({ width, left, height, top }) =>
++        isPopupWindowOpen
++          ? getPopupId().andThen(focusWindow)
++          : createPopupWindow(config.popup.pages.pairing, {
++              width,
++              left,
++              height,
++              top,
++            }).andThen((popup) => setPopupId(popup?.id)),
++      ),
++    )
++
++const focusFirefoxWindow = async (id: number) => {
++  for (const delay of [0, 150, 300]) {
++    if (delay) await new Promise<void>((resolve) => setTimeout(resolve, delay))
++    const window = await webExtension.windows.get(id)
++    if (window.state === 'minimized') {
++      await webExtension.windows.update(id, { state: 'normal' })
++    }
++    await webExtension.windows.update(id, { focused: true })
++    const focused = (await webExtension.windows.get(id)).focused
++    if (delay && focused) return
++  }
++}
++
++// Firefox uses a single standalone window for both toolbar and dApp requests.
++let opening: Promise<void> | undefined
++const openFirefoxPairingPopup = async (parentId?: number) => {
++  const url = webExtension.runtime.getURL(config.popup.pages.pairing)
++  const windows = await webExtension.windows.getAll({
++    populate: true, windowTypes: ['popup'],
++  })
++  for (const window of windows) {
++    if (window.type !== 'popup' || window.id === undefined) continue
++    const tab = window.tabs?.find(
++      (tab) => tab.url?.split(/[?#]/)[0] === url,
++    )
++    if (!tab || tab.id === undefined) continue
++    try {
++      if (window.state === 'minimized') {
++        await webExtension.windows.update(window.id, { state: 'normal' })
++      }
++      await webExtension.tabs.update(tab.id, { active: true })
++      await focusFirefoxWindow(window.id)
++      await webExtension.storage.session.set({ popupId: window.id })
++      return
++    } catch (error) {
++      const current = await webExtension.windows.getAll({ windowTypes: ['popup'] })
++      if (current.some((item) => item.id === window.id)) {
++        // A tab can become unavailable while the window is still present.
++        // Retry focusing the window itself before replacing it.
++        try {
++          await focusFirefoxWindow(window.id)
++          await webExtension.storage.session.set({ popupId: window.id })
++          return
++        } catch {
++          await webExtension.windows.remove(window.id).catch(() => undefined)
++        }
++      }
++    }
++  }
++  const parent = (parentId === undefined ? undefined :
++    await webExtension.windows.get(parentId).catch(() => undefined)) ??
++    await webExtension.windows.getLastFocused({
++      windowTypes: ['normal'],
++    }).catch(() => undefined)
++  const options = {
++    url, type: 'popup' as const, focused: true,
++    width: config.popup.width, height: config.popup.height,
++  }
++  const created = await webExtension.windows.create({
++    ...options,
++    top: parent?.height !== undefined
++      ? (parent.top ?? 0) + config.popup.offsetTop : undefined,
++    left: parent?.width !== undefined
++      ? (parent.left ?? 0) + parent.width - config.popup.width : undefined,
++  }).catch(() => {
++    return webExtension.windows.create(options)
++  })
++  if (created?.id === undefined) throw new Error('Connector window not created')
++  await webExtension.storage.session.set({ popupId: created.id })
++  await focusFirefoxWindow(created.id).catch(() => undefined)
++}
++
++export const openParingPopup = (parentId?: number) => {
++  if (!isFirefoxConnector) return openChromiumPairingPopup()
++  if (!opening) {
++    opening = openFirefoxPairingPopup(parentId).finally(() => {
++      opening = undefined
++    })
++  }
++  return ResultAsync.fromPromise(opening, (error) => error as Error)
++}
++
++export type OpenParingPopup = typeof openParingPopup
+diff --git a/src/pairing/index.html b/src/pairing/index.html
+--- a/src/pairing/index.html
++++ b/src/pairing/index.html
+@@ -4,7 +4,7 @@
+     <meta charset="UTF-8" />
+     <link rel="icon" type="image/svg+xml" href="/src/favicon.svg" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>Radix Wallet Connector</title>
++    <title>Wallet</title>
+     <style>
+       html,
+       body,
+diff --git a/src/firefox/launcher.html b/src/firefox/launcher.html
+new file mode 100644
+--- /dev/null
++++ b/src/firefox/launcher.html
+@@ -0,0 +1,16 @@
++<!doctype html>
++<html lang="en">
++  <head>
++    <meta charset="utf-8" />
++    <title>Wallet</title>
++    <style>
++      body { margin: 0; min-width: 180px; padding: 12px; background: #10216d; color: white; font: 14px sans-serif; }
++      button { margin-top: 8px; }
++    </style>
++  </head>
++  <body>
++    <div id="status" role="status"></div>
++    <button id="retry" hidden>Try again</button>
++    <script type="module" src="./launcher.ts"></script>
++  </body>
++</html>
+diff --git a/src/firefox/launcher.ts b/src/firefox/launcher.ts
+new file mode 100644
+--- /dev/null
++++ b/src/firefox/launcher.ts
+@@ -0,0 +1,18 @@
++import { webExtension } from './platform'
++
++const status = document.getElementById('status')!
++const retry = document.getElementById('retry') as HTMLButtonElement
++const launch = async () => {
++  retry.hidden = true
++  status.textContent = ''
++  try {
++    const result = await webExtension.runtime.sendMessage({ type: 'firefoxToolbarLaunch' })
++    if (!result?.opened) throw new Error('Connector unavailable')
++    window.close()
++  } catch {
++    status.textContent = 'Could not open connector.'
++    retry.hidden = false
++  }
++}
++retry.addEventListener('click', () => { void launch() })
++void launch()
