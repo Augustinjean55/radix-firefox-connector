@@ -4,7 +4,7 @@ Use a separate test wallet and test assets only. Record the extension version, F
 
 ## Automated checks
 
-The 0.1.7 [GitHub Actions run](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48141493682) completed the local unit suite, upstream suite, TypeScript build and package validation successfully. The browser smoke script is available separately; this Actions run did not execute it.
+The current successful [GitHub Actions build](../README.md#download-and-install) completes the local unit suite, upstream suite, TypeScript build and package validation. The browser smoke script is available separately and is not executed by the build workflow.
 
 ## Manual checks
 
