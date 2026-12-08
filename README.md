@@ -21,7 +21,7 @@ Mainnet and direct Ledger support are intentionally disabled. Live interoperabil
 ## Download and install
 
 <!-- build-download:start -->
-1. [Download version 0.1.15](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48154247059/artifacts/16211618612) or open the [successful build](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48154247059). See the [build history](https://github.com/Augustinjean55/radix-firefox-connector/actions/workflows/firefox-build.yml) for other builds.
+1. [Download version 0.1.15](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48158339897/artifacts/16214772240) or open the [successful build](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48158339897). See the [build history](https://github.com/Augustinjean55/radix-firefox-connector/actions/workflows/firefox-build.yml) for other builds.
 <!-- build-download:end -->
 2. Download `radix-firefox-connector-stokenet` under **Artifacts** and extract the ZIP.
 3. In Firefox 128 or later, open `about:debugging#/runtime/this-firefox`.
