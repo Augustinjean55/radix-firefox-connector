@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.16 — 2026-12-09
+
+- Automated Stokenet test release from [source c0ede44](https://github.com/Augustinjean55/radix-firefox-connector/commit/c0ede4464d4aea87adf38a2a60f19eb27f373871).
+- [Successful build](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48271722665).
+
+- Keep the Firefox pairing window open for wallet naming and account review.
+
 ## 0.1.15 — 2026-12-08
 
 Initial Firefox Stokenet test release.
