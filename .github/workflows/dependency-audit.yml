@@ -1,0 +1,73 @@
+name: Dependency Security Audit
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run prepare:upstream
+      - run: npm run prepare:firefox
+      - name: Audit locked dependencies
+        run: |
+          mkdir -p audit-reports
+          for scope in production full; do
+            args=()
+            if [ "$scope" = production ]; then args+=(--omit=dev); fi
+            for project in root firefox; do
+              prefix=.
+              if [ "$project" = firefox ]; then prefix=.work/firefox; fi
+              status=0
+              npm audit --prefix "$prefix" "${args[@]}" --json > "audit-reports/$project-$scope.json" || status=$?
+              echo "$status" > "audit-reports/$project-$scope.exit"
+            done
+          done
+      - name: Evaluate audit results
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          let failed = false;
+          const lines = ['## Dependency audit', '', '| Project | Scope | Critical | High | Moderate | Low | Total |', '|---|---|---:|---:|---:|---:|---:|'];
+          for (const project of ['root','firefox']) {
+            for (const scope of ['production','full']) {
+              const path = 'audit-reports/' + project + '-' + scope;
+              try {
+                const report = JSON.parse(fs.readFileSync(path + '.json','utf8'));
+                const status = Number(fs.readFileSync(path + '.exit','utf8'));
+                const v = report.metadata?.vulnerabilities;
+                if (report.error || !v || !['critical','high','moderate','low','total'].every(k => Number.isInteger(v[k]) && v[k] >= 0) || status > 1 || (status !== 0 && v.total === 0)) throw new Error('Audit failed or returned invalid data');
+                lines.push('| ' + [project,scope,v.critical,v.high,v.moderate,v.low,v.total].join(' | ') + ' |');
+                if (scope === 'production' && v.total > 0) failed = true;
+                if (scope === 'full' && v.total > 0) console.log('::warning::' + project + ' full audit reports ' + v.total + ' findings');
+              } catch (e) {
+                failed = true;
+                lines.push('| ' + project + ' | ' + scope + ' | ERROR | | | | |');
+                console.error(e.message);
+              }
+            }
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          console.log(lines.join('\n'));
+          if (failed) process.exitCode = 1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dependency-audit-reports
+          path: audit-reports/
+          if-no-files-found: warn
+          retention-days: 30
