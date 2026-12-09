@@ -131,10 +131,9 @@ index 0f132bc..0b8facc 100644
    }
  }
 diff --git a/src/chrome/background/background.ts b/src/chrome/background/background.ts
-index f7e8713..6c77c64 100644
 --- a/src/chrome/background/background.ts
 +++ b/src/chrome/background/background.ts
-@@ -1,8 +1,10 @@
+@@ -1,8 +1,8 @@
  import { config, isDevMode } from 'config'
  import { closePopup } from '../helpers/close-popup'
  import { createChromeHandler } from 'trpc-chrome/adapter'
@@ -142,12 +141,10 @@ index f7e8713..6c77c64 100644
 -import content from '../content-script/content-script?script'
 +import { isFirefoxConnector, webExtension } from 'firefox/platform'
 +import { deliverLocally, listenLocally } from 'firefox/transport'
-+import { getPopupId } from 'chrome/helpers/get-popup-id'
-+import { closePopupById } from 'chrome/helpers/close-popup-by-id'
  
  import { createOffscreen } from '../offscreen/create-offscreen'
  import { BackgroundMessageHandler } from './message-handler'
-@@ -28,162 +30,195 @@ import { createContentScriptClient } from './router/clients/content-script'
+@@ -28,162 +28,181 @@ import { createContentScriptClient } from './router/clients/content-script'
  import { getOffscreenClient } from './router/clients/offscreen'
  import { hasConnections } from 'chrome/helpers/get-connections'
  
@@ -208,7 +205,7 @@ index f7e8713..6c77c64 100644
 +    area: string,
 +  ) => {
 +    if (changes['connections'] && area === 'local') {
-+      handleConnectionsChange(changes['connections']?.newValue, changes['connections']?.oldValue)
++      handleConnectionsChange(changes['connections']?.newValue)
 +    }
 +
 +    if (changes['options'] && area === 'local') {
@@ -248,29 +245,15 @@ index f7e8713..6c77c64 100644
 +    { logger },
 +  )
 +
-+  let popupCloseTimer: ReturnType<typeof setTimeout> | undefined
-+  const handleConnectionsChange = (connections?: Connections, previous?: Connections) =>
++  const handleConnectionsChange = (connections?: Connections) =>
 +    messageHandler
 +      .sendMessageAndWaitForConfirmation(
 +        createMessage.setConnections('background', connections || {}),
 +      )
 +      .map(() => {
-+        if (!isFirefoxConnector) {
-+          setTimeout(() => closePopup(), config.popup.closeDelayTime)
-+          return
-+        }
-+        // Account refreshes and initialization must not close a manually opened window.
-+        const linked = Object.entries(connections ?? {}).some(([key, value]) =>
-+          value.password !== previous?.[key]?.password,
-+        )
-+        if (!linked) return
-+        getPopupId().map((id) => {
-+          if (id === undefined) return
-+          clearTimeout(popupCloseTimer)
-+          popupCloseTimer = setTimeout(() => {
-+            closePopupById(id)
-+          }, config.popup.closeDelayTime)
-+        })
++        // Keep the Firefox window open for naming and account review.
++        if (isFirefoxConnector) return
++        setTimeout(() => closePopup(), config.popup.closeDelayTime)
 +      })
 +
 +  const handleNotificationClick = (notificationId: string) => {
