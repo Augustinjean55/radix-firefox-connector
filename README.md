@@ -5,9 +5,9 @@
 An independent Firefox desktop port of the Radix Wallet Connector, using the existing Radix mobile wallet and its pairing protocol. No Chromium browser is required.
 
 <!-- build-version:start -->
-**Latest successful build: 0.1.17 · Stokenet only · Unsigned**
+**Latest successful build: 0.1.18 · Stokenet only · Unsigned**
 <!-- build-version:end -->
-<!-- build-source:fbb254ed6bc8ed2f008578ba237eff55dd6a89aa7cc7858217e5056a9d2272c3 -->
+<!-- build-source:a6dd10286b5815d999549ea5cd1a79811091a67b2d6f85ccc2d5b1b5c3b52b3c -->
 
 ## Features
 
@@ -22,7 +22,7 @@ Mainnet and direct Ledger support are intentionally disabled. Live interoperabil
 ## Download and install
 
 <!-- build-download:start -->
-1. [Download version 0.1.17](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48274064716/artifacts/16267519107) or open the [successful build](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48274064716). See the [build history](https://github.com/Augustinjean55/radix-firefox-connector/actions/workflows/firefox-build.yml) for other builds.
+1. [Download version 0.1.18](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48275760997/artifacts/16270525525) or open the [successful build](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48275760997). See the [build history](https://github.com/Augustinjean55/radix-firefox-connector/actions/workflows/firefox-build.yml) for other builds.
 <!-- build-download:end -->
 2. Download `radix-firefox-connector-stokenet` under **Artifacts** and extract the ZIP.
 3. In Firefox 128 or later, open `about:debugging#/runtime/this-firefox`.
