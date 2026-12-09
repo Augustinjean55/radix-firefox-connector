@@ -25,6 +25,10 @@ jobs:
       - run: npm test
       - run: npm run prepare:upstream
       - run: npm run prepare:firefox
+      - name: Gate build on production dependency audit
+        run: |
+          npm audit --omit=dev --audit-level=low
+          npm audit --prefix .work/firefox --omit=dev --audit-level=low
       - run: npm ci --prefix .work/firefox
       - run: npm run test:upstream
       - run: npm run build:firefox
