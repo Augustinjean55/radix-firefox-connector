@@ -470,64 +470,529 @@ index 0000000..30c5c29
 diff --git a/src/chrome/background/message-handler.ts b/src/chrome/background/message-handler.ts
 --- a/src/chrome/background/message-handler.ts
 +++ b/src/chrome/background/message-handler.ts
-@@ -1,3 +1,4 @@
-+import { isFirefoxConnector } from 'firefox/platform'
- import { closePopup as closePopupFn } from 'chrome/helpers/close-popup'
- import { openParingPopup as openParingPopupFn } from 'chrome/helpers/open-pairing-popup'
- import { errAsync, okAsync, ResultAsync } from 'neverthrow'
-@@ -32,7 +33,7 @@ export type BackgroundMessageHandler = ReturnType<
- export const BackgroundMessageHandler =
-   ({
-     logger,
+@@ -1,258 +1,264 @@
+-import { closePopup as closePopupFn } from 'chrome/helpers/close-popup'
+-import { openParingPopup as openParingPopupFn } from 'chrome/helpers/open-pairing-popup'
+-import { errAsync, okAsync, ResultAsync } from 'neverthrow'
+-import { AppLogger } from 'utils/logger'
+-import {
+-  messageDiscriminator,
+-  Message,
+-  SendMessageWithConfirmation,
+-  MessageHandlerOutput,
+-  messageSource,
+-} from '../messages/_types'
+-import {
+-  getConnections as getConnectionsFn,
+-  hasConnections,
+-} from '../helpers/get-connections'
+-import { config } from 'config'
+-import { LedgerTabWatcher } from './ledger-tab-watcher'
+-import { ensureTab } from 'chrome/helpers/ensure-tab'
+-import { focusTabByUrl } from 'chrome/helpers/focus-tab'
+-import { createGatewayModule } from './create-gateway-module'
+-import { notificationDispatcher } from './notification-dispatcher'
+-import { getExtensionOptions } from 'options'
+-import { chromeLocalStore } from 'chrome/helpers/chrome-local-store'
+-import { RadixNetworkConfigById } from '@radixdlt/babylon-gateway-api-sdk'
+-import { Connections, ConnectionsClient } from 'pairing/state/connections'
+-import { WalletInteraction } from '@radixdlt/radix-dapp-toolkit'
+-import { getSessionRouterData } from 'chrome/offscreen/session-router'
+-
+-export type BackgroundMessageHandler = ReturnType<
+-  typeof BackgroundMessageHandler
+->
+-export const BackgroundMessageHandler =
+-  ({
+-    logger,
 -    ledgerTabWatcher = LedgerTabWatcher(),
-+    ledgerTabWatcher = isFirefoxConnector ? undefined : LedgerTabWatcher(),
-     getConnections = getConnectionsFn,
-     closePopup = closePopupFn,
-     openParingPopup = openParingPopupFn,
-@@ -104,6 +105,7 @@ export const BackgroundMessageHandler =
-       }
- 
-       case messageDiscriminator.closeLedgerTab: {
-+        if (!ledgerTabWatcher) return errAsync({ reason: 'ledgerUnavailable' })
-         return ledgerTabWatcher
-           .getCurrentlyWatched()
-           .andThen((currentlyWatched) => {
-@@ -124,6 +126,7 @@ export const BackgroundMessageHandler =
-       }
- 
-       case messageDiscriminator.focusLedgerTab: {
-+        if (isFirefoxConnector) return errAsync({ reason: 'ledgerUnavailable' })
-         return focusTabByUrl(config.popup.pages.ledger)
-           .map(() => ({
-             sendConfirmation: false,
-@@ -219,18 +222,21 @@ export const BackgroundMessageHandler =
-         if (data?.discriminator === 'accountList') {
-           return getConnections()
+-    getConnections = getConnectionsFn,
+-    closePopup = closePopupFn,
+-    openParingPopup = openParingPopupFn,
+-  }: Partial<{
+-    logger?: AppLogger
+-    ledgerTabWatcher: ReturnType<typeof LedgerTabWatcher>
+-    getConnections: () => ResultAsync<Connections, never>
+-    closePopup: () => ResultAsync<any, Error>
+-    openParingPopup: () => ResultAsync<any, Error>
+-  }>) =>
+-  (
+-    message: Message,
+-    sendMessageWithConfirmation: SendMessageWithConfirmation,
+-  ): MessageHandlerOutput => {
+-    const walletInteractionHandler = (data: WalletInteraction) => {
+-      hasConnections().map((hasConnections) => {
+-        if (hasConnections) {
+-          notificationDispatcher.request(data as WalletInteraction)
+-        }
+-      })
+-
+-      return okAsync({ sendConfirmation: false })
+-    }
+-
+-    switch (message?.discriminator) {
+-      case messageDiscriminator.getExtensionOptions:
+-        return getExtensionOptions().map((options) => ({
+-          sendConfirmation: true,
+-          data: { options },
+-        }))
+-      case messageDiscriminator.getConnections:
+-        return getConnections().map((data) => ({
+-          sendConfirmation: true,
+-          data,
+-        }))
+-
+-      case messageDiscriminator.openParingPopup:
+-        return openParingPopup()
+-          .mapErr(() => ({
+-            reason: 'failedToOpenParingPopup',
+-          }))
+-          .map(() => ({
+-            sendConfirmation: false,
+-          }))
+-
+-      case messageDiscriminator.detectWalletLink:
+-        return hasConnections()
+-          .andThen((hasConnections) =>
+-            hasConnections
+-              ? closePopup().map(() => hasConnections)
+-              : openParingPopup().map(() => hasConnections),
+-          )
+-          .map((isLinked) => ({
+-            sendConfirmation: true,
+-            data: { isLinked },
+-          }))
+-          .mapErr((error) => ({
+-            reason: 'failedToDetectWalletLink',
+-            jsError: error,
+-          }))
+-
+-      case messageDiscriminator.sendMessageToTab: {
+-        return sendMessageWithConfirmation(
+-          { ...message.data, source: 'background' },
+-          message.tabId,
+-        ).map(() => ({
+-          sendConfirmation: true,
+-        }))
+-      }
+-
+-      case messageDiscriminator.closeLedgerTab: {
+-        return ledgerTabWatcher
+-          .getCurrentlyWatched()
+-          .andThen((currentlyWatched) => {
+-            if (!currentlyWatched || !currentlyWatched.tabId) {
+-              return okAsync({ sendConfirmation: true })
+-            }
+-
+-            const { tabId } = currentlyWatched
+-            return ledgerTabWatcher.restoreInitial().andThen(() =>
+-              ResultAsync.fromPromise(chrome.tabs.remove(tabId), () => ({
+-                reason: 'failedToCloseLedgerTab',
+-              })).map(() => ({
+-                sendConfirmation: false,
+-              })),
+-            )
+-          })
+-          .mapErr(() => ({ reason: 'failedToCloseLedgerTab' }))
+-      }
+-
+-      case messageDiscriminator.focusLedgerTab: {
+-        return focusTabByUrl(config.popup.pages.ledger)
+-          .map(() => ({
+-            sendConfirmation: false,
+-          }))
+-          .mapErr(() => ({ reason: 'failedToFocusLedgerTab' }))
+-      }
+-
+-      case messageDiscriminator.walletResponse: {
+-        const sessionId = message.data?.metadata?.sessionId
+-        const walletPublicKey = message.data?.metadata?.walletPublicKey
+-
+-        if (
+-          sessionId &&
+-          walletPublicKey &&
+-          message.data?.discriminator &&
+-          message.data.discriminator !== 'failure'
+-        ) {
+-          chromeLocalStore.getSingleItem('sessionRouter').map((data) => {
+-            if (!data) {
+-              return chromeLocalStore.setSingleItem('sessionRouter', {
+-                [sessionId]: walletPublicKey,
+-              })
+-            }
+-
+-            if (data[sessionId] && data[sessionId] !== walletPublicKey) {
+-              logger?.warn(
+-                `sessionRouter has walletPublicKey ${data[sessionId]} for ${sessionId} but we've just had a response from ${walletPublicKey}`,
+-              )
+-            } else if (!data[sessionId]) {
+-              return chromeLocalStore.setSingleItem('sessionRouter', {
+-                ...data,
+-                [sessionId]: walletPublicKey,
+-              })
+-            }
+-          })
+-        }
+-
+-        const canBePolled = (message: any) => {
+-          return (
+-            message.data?.items?.discriminator === 'transaction' &&
+-            message.data?.items?.send?.transactionIntentHash &&
+-            message.data?.metadata?.networkId &&
+-            RadixNetworkConfigById[message.data?.metadata?.networkId]
+-              ?.gatewayUrl
+-          )
+-        }
+-
+-        const getPollParams = (message: any) => ({
+-          txIntentHash: message.data.items.send.transactionIntentHash,
+-          networkId: message.data?.metadata?.networkId,
+-        })
+-
+-        if (canBePolled(message)) {
+-          const { txIntentHash, networkId } = getPollParams(message)
+-          logger?.debug('🔁 Polling', { txIntentHash, networkId })
+-          const gateway = createGatewayModule(networkId)
+-
+-          gateway.pollTransactionStatus(txIntentHash).map((result) => {
+-            notificationDispatcher.transaction(
+-              networkId,
+-              txIntentHash,
+-              result.status,
+-            )
+-          })
+-        }
+-        return okAsync({ sendConfirmation: false })
+-      }
+-
+-      case messageDiscriminator.getSessionRouterData: {
+-        return getSessionRouterData().map((data) => ({
+-          sendConfirmation: true,
+-          data,
+-        }))
+-      }
+-
+-      case messageDiscriminator.dAppRequest: {
+-        hasConnections().map((hasConnections) => {
+-          if (hasConnections) {
+-            notificationDispatcher.request(message.data as WalletInteraction)
+-          }
+-        })
+-
+-        return okAsync({ sendConfirmation: false })
+-      }
+-
+-      case messageDiscriminator.walletInteraction: {
+-        return walletInteractionHandler(message.interaction.interaction)
+-      }
+-
+-      case messageDiscriminator.walletToExtension:
+-        const { data } = message
+-        if (data?.discriminator === 'accountList') {
+-          return getConnections()
 -            .map((connections) =>
+-              ConnectionsClient(connections).updateAccounts(
+-                message.walletPublicKey,
+-                data.accounts,
+-              ),
+-            )
+-            .map(() => ({ sendConfirmation: false }))
+-            .mapErr(() => ({ reason: 'failedToUpdateAccounts' }))
+-        }
+-
+-        return okAsync({ sendConfirmation: false })
+-
+-      case messageDiscriminator.walletToLedger:
+-        return ledgerTabWatcher
+-          .restoreInitial()
+-          .andThen(() =>
+-            ensureTab(config.popup.pages.ledger)
+-              .andThen((tab) =>
+-                ledgerTabWatcher
+-                  .setWatchedTab(tab.id!, message.data, message.walletPublicKey)
+-                  .map(() => tab),
+-              )
+-              .andThen((tab) =>
+-                sendMessageWithConfirmation(
+-                  { ...message, source: messageSource.background },
+-                  tab.id,
+-                ),
+-              )
+-              .map(() => ({ sendConfirmation: false }))
+-              .mapErr(() => ({ reason: 'failedToOpenLedgerTab' })),
+-          )
+-          .mapErr(() => ({ reason: 'failedRestoringTabWatcher' }))
+-
+-      default:
+-        return errAsync({
+-          reason: 'unhandledMessageDiscriminator',
+-        })
+-    }
+-  }
++import { isFirefoxConnector } from 'firefox/platform'
++import { closePopup as closePopupFn } from 'chrome/helpers/close-popup'
++import { openParingPopup as openParingPopupFn } from 'chrome/helpers/open-pairing-popup'
++import { errAsync, okAsync, ResultAsync } from 'neverthrow'
++import { AppLogger } from 'utils/logger'
++import {
++  messageDiscriminator,
++  Message,
++  SendMessageWithConfirmation,
++  MessageHandlerOutput,
++  messageSource,
++} from '../messages/_types'
++import {
++  getConnections as getConnectionsFn,
++  hasConnections,
++} from '../helpers/get-connections'
++import { config } from 'config'
++import { LedgerTabWatcher } from './ledger-tab-watcher'
++import { ensureTab } from 'chrome/helpers/ensure-tab'
++import { focusTabByUrl } from 'chrome/helpers/focus-tab'
++import { createGatewayModule } from './create-gateway-module'
++import { notificationDispatcher } from './notification-dispatcher'
++import { getExtensionOptions } from 'options'
++import { chromeLocalStore } from 'chrome/helpers/chrome-local-store'
++import { RadixNetworkConfigById } from '@radixdlt/babylon-gateway-api-sdk'
++import { Connections, ConnectionsClient } from 'pairing/state/connections'
++import { WalletInteraction } from '@radixdlt/radix-dapp-toolkit'
++import { getSessionRouterData } from 'chrome/offscreen/session-router'
++
++export type BackgroundMessageHandler = ReturnType<
++  typeof BackgroundMessageHandler
++>
++export const BackgroundMessageHandler =
++  ({
++    logger,
++    ledgerTabWatcher = isFirefoxConnector ? undefined : LedgerTabWatcher(),
++    getConnections = getConnectionsFn,
++    closePopup = closePopupFn,
++    openParingPopup = openParingPopupFn,
++  }: Partial<{
++    logger?: AppLogger
++    ledgerTabWatcher: ReturnType<typeof LedgerTabWatcher>
++    getConnections: () => ResultAsync<Connections, never>
++    closePopup: () => ResultAsync<any, Error>
++    openParingPopup: () => ResultAsync<any, Error>
++  }>) =>
++  (
++    message: Message,
++    sendMessageWithConfirmation: SendMessageWithConfirmation,
++  ): MessageHandlerOutput => {
++    const walletInteractionHandler = (data: WalletInteraction) => {
++      hasConnections().map((hasConnections) => {
++        if (hasConnections) {
++          notificationDispatcher.request(data as WalletInteraction)
++        }
++      })
++
++      return okAsync({ sendConfirmation: false })
++    }
++
++    switch (message?.discriminator) {
++      case messageDiscriminator.getExtensionOptions:
++        return getExtensionOptions().map((options) => ({
++          sendConfirmation: true,
++          data: { options },
++        }))
++      case messageDiscriminator.getConnections:
++        return getConnections().map((data) => ({
++          sendConfirmation: true,
++          data,
++        }))
++
++      case messageDiscriminator.openParingPopup:
++        return openParingPopup()
++          .mapErr(() => ({
++            reason: 'failedToOpenParingPopup',
++          }))
++          .map(() => ({
++            sendConfirmation: false,
++          }))
++
++      case messageDiscriminator.detectWalletLink:
++        return hasConnections()
++          .andThen((hasConnections) =>
++            hasConnections
++              ? closePopup().map(() => hasConnections)
++              : openParingPopup().map(() => hasConnections),
++          )
++          .map((isLinked) => ({
++            sendConfirmation: true,
++            data: { isLinked },
++          }))
++          .mapErr((error) => ({
++            reason: 'failedToDetectWalletLink',
++            jsError: error,
++          }))
++
++      case messageDiscriminator.sendMessageToTab: {
++        return sendMessageWithConfirmation(
++          { ...message.data, source: 'background' },
++          message.tabId,
++        ).map(() => ({
++          sendConfirmation: true,
++        }))
++      }
++
++      case messageDiscriminator.closeLedgerTab: {
++        if (!ledgerTabWatcher) return errAsync({ reason: 'ledgerUnavailable' })
++        return ledgerTabWatcher
++          .getCurrentlyWatched()
++          .andThen((currentlyWatched) => {
++            if (!currentlyWatched || !currentlyWatched.tabId) {
++              return okAsync({ sendConfirmation: true })
++            }
++
++            const { tabId } = currentlyWatched
++            return ledgerTabWatcher.restoreInitial().andThen(() =>
++              ResultAsync.fromPromise(chrome.tabs.remove(tabId), () => ({
++                reason: 'failedToCloseLedgerTab',
++              })).map(() => ({
++                sendConfirmation: false,
++              })),
++            )
++          })
++          .mapErr(() => ({ reason: 'failedToCloseLedgerTab' }))
++      }
++
++      case messageDiscriminator.focusLedgerTab: {
++        if (isFirefoxConnector) return errAsync({ reason: 'ledgerUnavailable' })
++        return focusTabByUrl(config.popup.pages.ledger)
++          .map(() => ({
++            sendConfirmation: false,
++          }))
++          .mapErr(() => ({ reason: 'failedToFocusLedgerTab' }))
++      }
++
++      case messageDiscriminator.walletResponse: {
++        const sessionId = message.data?.metadata?.sessionId
++        const walletPublicKey = message.data?.metadata?.walletPublicKey
++
++        if (
++          sessionId &&
++          walletPublicKey &&
++          message.data?.discriminator &&
++          message.data.discriminator !== 'failure'
++        ) {
++          chromeLocalStore.getSingleItem('sessionRouter').map((data) => {
++            if (!data) {
++              return chromeLocalStore.setSingleItem('sessionRouter', {
++                [sessionId]: walletPublicKey,
++              })
++            }
++
++            if (data[sessionId] && data[sessionId] !== walletPublicKey) {
++              logger?.warn(
++                `sessionRouter has walletPublicKey ${data[sessionId]} for ${sessionId} but we've just had a response from ${walletPublicKey}`,
++              )
++            } else if (!data[sessionId]) {
++              return chromeLocalStore.setSingleItem('sessionRouter', {
++                ...data,
++                [sessionId]: walletPublicKey,
++              })
++            }
++          })
++        }
++
++        const canBePolled = (message: any) => {
++          return (
++            message.data?.items?.discriminator === 'transaction' &&
++            message.data?.items?.send?.transactionIntentHash &&
++            message.data?.metadata?.networkId &&
++            RadixNetworkConfigById[message.data?.metadata?.networkId]
++              ?.gatewayUrl
++          )
++        }
++
++        const getPollParams = (message: any) => ({
++          txIntentHash: message.data.items.send.transactionIntentHash,
++          networkId: message.data?.metadata?.networkId,
++        })
++
++        if (canBePolled(message)) {
++          const { txIntentHash, networkId } = getPollParams(message)
++          logger?.debug('🔁 Polling', { txIntentHash, networkId })
++          const gateway = createGatewayModule(networkId)
++
++          gateway.pollTransactionStatus(txIntentHash).map((result) => {
++            notificationDispatcher.transaction(
++              networkId,
++              txIntentHash,
++              result.status,
++            )
++          })
++        }
++        return okAsync({ sendConfirmation: false })
++      }
++
++      case messageDiscriminator.getSessionRouterData: {
++        return getSessionRouterData().map((data) => ({
++          sendConfirmation: true,
++          data,
++        }))
++      }
++
++      case messageDiscriminator.dAppRequest: {
++        hasConnections().map((hasConnections) => {
++          if (hasConnections) {
++            notificationDispatcher.request(message.data as WalletInteraction)
++          }
++        })
++
++        return okAsync({ sendConfirmation: false })
++      }
++
++      case messageDiscriminator.walletInteraction: {
++        return walletInteractionHandler(message.interaction.interaction)
++      }
++
++      case messageDiscriminator.walletToExtension:
++        const { data } = message
++        if (data?.discriminator === 'accountList') {
++          return getConnections()
 +            .andThen((connections) => {
 +              if (!Object.hasOwn(connections, message.walletPublicKey))
 +                return errAsync(new Error('Unknown wallet'))
 +              return ConnectionsClient(connections).updateAccounts(
--              ConnectionsClient(connections).updateAccounts(
-                 message.walletPublicKey,
-                 data.accounts,
--              ),
--            )
++                message.walletPublicKey,
++                data.accounts,
 +              ) ?? errAsync(new Error('Missing wallet connection'))
 +            })
--            .map(() => ({ sendConfirmation: false }))
 +            .map(() => ({ sendConfirmation: isFirefoxConnector }))
-             .mapErr(() => ({ reason: 'failedToUpdateAccounts' }))
-         }
- 
--        return okAsync({ sendConfirmation: false })
++            .mapErr(() => ({ reason: 'failedToUpdateAccounts' }))
++        }
++
 +        return okAsync({ sendConfirmation: isFirefoxConnector })
- 
-       case messageDiscriminator.walletToLedger:
++
++      case messageDiscriminator.walletToLedger:
 +        if (!ledgerTabWatcher) return errAsync({ reason: 'ledgerUnavailable' })
-         return ledgerTabWatcher
-           .restoreInitial()
-           .andThen(() =>
++        return ledgerTabWatcher
++          .restoreInitial()
++          .andThen(() =>
++            ensureTab(config.popup.pages.ledger)
++              .andThen((tab) =>
++                ledgerTabWatcher
++                  .setWatchedTab(tab.id!, message.data, message.walletPublicKey)
++                  .map(() => tab),
++              )
++              .andThen((tab) =>
++                sendMessageWithConfirmation(
++                  { ...message, source: messageSource.background },
++                  tab.id,
++                ),
++              )
++              .map(() => ({ sendConfirmation: false }))
++              .mapErr(() => ({ reason: 'failedToOpenLedgerTab' })),
++          )
++          .mapErr(() => ({ reason: 'failedRestoringTabWatcher' }))
++
++      default:
++        return errAsync({
++          reason: 'unhandledMessageDiscriminator',
++        })
++    }
++  }
 diff --git a/src/chrome/background/router/clients/content-script.ts b/src/chrome/background/router/clients/content-script.ts
 index a167c5d..727b7d8 100644
 --- a/src/chrome/background/router/clients/content-script.ts
@@ -1471,17 +1936,379 @@ index 6469653..a0a4d1b 100644
 diff --git a/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts b/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts
 --- a/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts
 +++ b/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts
-@@ -1,3 +1,5 @@
+@@ -1,197 +1,208 @@
+-import {
+-  ConnectionConfig,
+-  ConnectorClient,
+-} from '@radixdlt/radix-connect-webrtc'
+-import { createMessage } from 'chrome/messages/create-message'
+-import { config } from 'config'
+-import { LedgerResponse } from 'ledger/schemas'
+-import { MessagesRouter } from 'chrome/offscreen/wallet-connection/messages-router'
+-import { Queue } from 'queues/queue'
+-import { AppLogger, logger as utilsLogger } from 'utils/logger'
+-import { Worker } from 'queues/worker'
+-import { MessageClient } from 'chrome/messages/message-client'
+-import { WalletConnectionMessageHandler } from './message-handler'
+-import { Message } from 'chrome/messages/_types'
+-import { Subscription } from 'rxjs'
+-import { SyncClient } from './sync-client'
+-import { SessionRouter } from '../session-router'
+-import { WalletInteraction } from '@radixdlt/radix-dapp-toolkit'
+-import { Connection } from 'pairing/state/connections'
+-
+-export type WalletConnectionClient = ReturnType<typeof WalletConnectionClient>
+-
+-export const WalletConnectionClient = ({
+-  messagesRouter,
+-  connectionPassword,
+-  logger = utilsLogger,
+-  syncClient,
+-  connectorClient,
+-  walletPublicKey,
+-  sessionRouter,
+-}: {
+-  connectionPassword: string
+-  messagesRouter: MessagesRouter
+-  logger: AppLogger
+-  syncClient: SyncClient
+-  connectorClient: ConnectorClient
+-  walletPublicKey: string
+-  sessionRouter: SessionRouter
+-}) => {
+-  logger.info('WalletConnectionClient created', walletPublicKey)
+-  connectorClient.setConnectionPassword(Buffer.from(connectionPassword, 'hex'))
+-
+-  const dAppRequestQueue = Queue<WalletInteraction>({
+-    key: 'dAppRequestQueue',
+-    logger,
+-    paused: true,
+-    worker: Worker(
+-      (job) =>
+-        connectorClient
+-          .sendMessage(job.data, { timeout: config.webRTC.confirmationTimeout })
+-          .map(() =>
+-            messagesRouter
+-              .getByInteractionId(job.data.interactionId)
+-              .andThen((metadata) =>
+-                messageClient.sendMessageAndWaitForConfirmation(
+-                  createMessage.sendMessageEventToDapp(
+-                    'offScreen',
+-                    'receivedByWallet',
+-                    { interactionId: job.data.interactionId, metadata },
+-                  ),
+-                  metadata.tabId,
+-                ),
+-              ),
+-          )
+-          .map((result) => {
+-            syncClient.addConfirmedInteractionId(job.data.interactionId)
+-            return result
+-          })
+-          .mapErr((error) => {
+-            const retryIfNotConnected = error.reason === 'notConnected'
+-            const retryIfMessageFailed = job.numberOfRetries < 3
+-
+-            return {
+-              ...error,
+-              shouldRetry: retryIfNotConnected || retryIfMessageFailed,
+-            }
+-          }),
+-      {
+-        logger: logger.getSubLogger({ name: 'dAppRequestWorker' }),
+-      },
+-    ),
+-  })
+-
+-  const extensionToWalletQueue = Queue<LedgerResponse>({
+-    key: 'extensionToWalletQueue',
+-    logger,
+-    worker: Worker(
+-      (job) =>
+-        connectorClient.sendMessage(job.data, {
+-          timeout: config.webRTC.confirmationTimeout,
+-        }),
+-      {
+-        logger: logger.getSubLogger({ name: 'ExtensionToWalletWorker' }),
+-      },
+-    ),
+-  })
+-
+-  const incomingWalletMessageQueue = Queue<Record<string, any>>({
+-    key: 'incomingWalletMessageQueue',
+-    logger,
+-    paused: false,
+-    worker: Worker(
+-      (job) =>
+-        messageClient
+-          .handleMessage(
+-            createMessage.incomingWalletMessage('wallet', job.data),
+-          )
+-          .mapErr((err) => {
+-            logger.error(err)
+-            return {
+-              ...err,
+-              shouldRetry: false,
+-            }
+-          }),
+-      {
+-        logger: logger.getSubLogger({ name: 'incomingWalletMessageWorker' }),
+-      },
+-    ),
+-  })
+-
+-  const subscription = new Subscription()
+-
+-  subscription.add(
+-    syncClient.dappRequestConfirmedByWallet$.subscribe((interactionId) => {
+-      dAppRequestQueue.cancel(interactionId)
+-    }),
+-  )
+-
+-  subscription.add(
+-    syncClient.dappRequestResponseFromWallet$.subscribe((interactionId) => {
+-      messagesRouter.removeByInteractionId(interactionId)
+-    }),
+-  )
+-
+-  subscription.add(
+-    connectorClient.connected$.subscribe((connected) => {
+-      if (connected) {
+-        extensionToWalletQueue.start()
+-        dAppRequestQueue.start()
+-      } else {
+-        extensionToWalletQueue.stop()
+-        dAppRequestQueue.stop()
+-      }
+-    }),
+-  )
+-
+-  const messageClient = MessageClient(
+-    WalletConnectionMessageHandler({
+-      dAppRequestQueue,
+-      extensionToWalletQueue,
+-      incomingWalletMessageQueue,
+-      messagesRouter,
+-      sessionRouter,
+-      logger,
+-      walletPublicKey,
+-    }),
+-    'offScreen',
+-    { logger },
+-  )
+-
+-  subscription.add(
+-    connectorClient.onMessage$.subscribe((message) => {
+-      messageClient.onMessage(createMessage.walletMessage('wallet', message))
+-    }),
+-  )
+-
+-  const chromeMessageListener = (
+-    message: Message,
+-    sender: chrome.runtime.MessageSender,
+-  ) => {
+-    messageClient.onMessage(message, sender.tab?.id)
+-  }
+-
+-  chrome.runtime.onMessage.addListener(chromeMessageListener)
+-
+-  connectorClient.connect()
+-
+-  return {
+-    connectorClient,
+-    destroy: () => {
+-      subscription.unsubscribe()
+-      connectorClient.destroy()
+-      dAppRequestQueue.destroy()
+-      extensionToWalletQueue.destroy()
+-      incomingWalletMessageQueue.destroy()
+-      chrome.runtime.onMessage.removeListener(chromeMessageListener)
+-    },
+-    update: (connection: Connection) => {
+-      logger.settings.name = `[WCC]:[${connection.walletName}]`
+-      connectorClient.setConnectionPassword(
+-        Buffer.from(connection.password, 'hex'),
+-      )
+-    },
+-    setConnectionConfig: (config: ConnectionConfig) =>
+-      connectorClient.setConnectionConfig(config),
+-  }
+-}
 +import { isFirefoxConnector } from 'firefox/platform'
 +import { listenLocally } from 'firefox/transport'
- import {
-   ConnectionConfig,
-   ConnectorClient,
-@@ -171,7 +173,14 @@ export const WalletConnectionClient = ({
-     messageClient.onMessage(message, sender.tab?.id)
-   }
- 
--  chrome.runtime.onMessage.addListener(chromeMessageListener)
++import {
++  ConnectionConfig,
++  ConnectorClient,
++} from '@radixdlt/radix-connect-webrtc'
++import { createMessage } from 'chrome/messages/create-message'
++import { config } from 'config'
++import { LedgerResponse } from 'ledger/schemas'
++import { MessagesRouter } from 'chrome/offscreen/wallet-connection/messages-router'
++import { Queue } from 'queues/queue'
++import { AppLogger, logger as utilsLogger } from 'utils/logger'
++import { Worker } from 'queues/worker'
++import { MessageClient } from 'chrome/messages/message-client'
++import { WalletConnectionMessageHandler } from './message-handler'
++import { Message } from 'chrome/messages/_types'
++import { Subscription } from 'rxjs'
++import { SyncClient } from './sync-client'
++import { SessionRouter } from '../session-router'
++import { WalletInteraction } from '@radixdlt/radix-dapp-toolkit'
++import { Connection } from 'pairing/state/connections'
++
++export type WalletConnectionClient = ReturnType<typeof WalletConnectionClient>
++
++export const WalletConnectionClient = ({
++  messagesRouter,
++  connectionPassword,
++  logger = utilsLogger,
++  syncClient,
++  connectorClient,
++  walletPublicKey,
++  sessionRouter,
++}: {
++  connectionPassword: string
++  messagesRouter: MessagesRouter
++  logger: AppLogger
++  syncClient: SyncClient
++  connectorClient: ConnectorClient
++  walletPublicKey: string
++  sessionRouter: SessionRouter
++}) => {
++  logger.info('WalletConnectionClient created', walletPublicKey)
++  connectorClient.setConnectionPassword(Buffer.from(connectionPassword, 'hex'))
++
++  const dAppRequestQueue = Queue<WalletInteraction>({
++    key: 'dAppRequestQueue',
++    logger,
++    paused: true,
++    worker: Worker(
++      (job) =>
++        connectorClient
++          .sendMessage(job.data, { timeout: config.webRTC.confirmationTimeout })
++          .map(() =>
++            messagesRouter
++              .getByInteractionId(job.data.interactionId)
++              .andThen((metadata) =>
++                messageClient.sendMessageAndWaitForConfirmation(
++                  createMessage.sendMessageEventToDapp(
++                    'offScreen',
++                    'receivedByWallet',
++                    { interactionId: job.data.interactionId, metadata },
++                  ),
++                  metadata.tabId,
++                ),
++              ),
++          )
++          .map((result) => {
++            syncClient.addConfirmedInteractionId(job.data.interactionId)
++            return result
++          })
++          .mapErr((error) => {
++            const retryIfNotConnected = error.reason === 'notConnected'
++            const retryIfMessageFailed = job.numberOfRetries < 3
++
++            return {
++              ...error,
++              shouldRetry: retryIfNotConnected || retryIfMessageFailed,
++            }
++          }),
++      {
++        logger: logger.getSubLogger({ name: 'dAppRequestWorker' }),
++      },
++    ),
++  })
++
++  const extensionToWalletQueue = Queue<LedgerResponse>({
++    key: 'extensionToWalletQueue',
++    logger,
++    worker: Worker(
++      (job) =>
++        connectorClient.sendMessage(job.data, {
++          timeout: config.webRTC.confirmationTimeout,
++        }),
++      {
++        logger: logger.getSubLogger({ name: 'ExtensionToWalletWorker' }),
++      },
++    ),
++  })
++
++  const incomingWalletMessageQueue = Queue<Record<string, any>>({
++    key: 'incomingWalletMessageQueue',
++    logger,
++    paused: false,
++    worker: Worker(
++      (job) =>
++        messageClient
++          .handleMessage(
++            createMessage.incomingWalletMessage('wallet', job.data),
++          )
++          .mapErr((err) => {
++            logger.error(err)
++            return {
++              ...err,
++              shouldRetry: false,
++            }
++          }),
++      {
++        logger: logger.getSubLogger({ name: 'incomingWalletMessageWorker' }),
++      },
++    ),
++  })
++
++  const subscription = new Subscription()
++
++  subscription.add(
++    syncClient.dappRequestConfirmedByWallet$.subscribe((interactionId) => {
++      dAppRequestQueue.cancel(interactionId)
++    }),
++  )
++
++  subscription.add(
++    syncClient.dappRequestResponseFromWallet$.subscribe((interactionId) => {
++      messagesRouter.removeByInteractionId(interactionId)
++    }),
++  )
++
++  subscription.add(
++    connectorClient.connected$.subscribe((connected) => {
++      if (connected) {
++        extensionToWalletQueue.start()
++        dAppRequestQueue.start()
++      } else {
++        extensionToWalletQueue.stop()
++        dAppRequestQueue.stop()
++      }
++    }),
++  )
++
++  const messageClient = MessageClient(
++    WalletConnectionMessageHandler({
++      dAppRequestQueue,
++      extensionToWalletQueue,
++      incomingWalletMessageQueue,
++      messagesRouter,
++      sessionRouter,
++      logger,
++      walletPublicKey,
++    }),
++    'offScreen',
++    { logger },
++  )
++
++  subscription.add(
++    connectorClient.onMessage$.subscribe((message) => {
++      messageClient.onMessage(createMessage.walletMessage('wallet', message))
++    }),
++  )
++
++  const chromeMessageListener = (
++    message: Message,
++    sender: chrome.runtime.MessageSender,
++  ) => {
++    messageClient.onMessage(message, sender.tab?.id)
++  }
++
 +  const unlisten = isFirefoxConnector
 +    ? listenLocally('offScreen', chromeMessageListener)
 +    : (() => {
@@ -1489,21 +2316,32 @@ diff --git a/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts 
 +        return () =>
 +          chrome.runtime.onMessage.removeListener(chromeMessageListener)
 +      })()
- 
-   connectorClient.connect()
++
++  connectorClient.connect()
 +  let currentPassword = connectionPassword
- 
-@@ -183,7 +192,9 @@ export const WalletConnectionClient = ({
-       dAppRequestQueue.destroy()
-       extensionToWalletQueue.destroy()
-       incomingWalletMessageQueue.destroy()
--      chrome.runtime.onMessage.removeListener(chromeMessageListener)
++
++  return {
++    connectorClient,
++    destroy: () => {
++      subscription.unsubscribe()
++      connectorClient.destroy()
++      dAppRequestQueue.destroy()
++      extensionToWalletQueue.destroy()
++      incomingWalletMessageQueue.destroy()
 +      unlisten()
-     },
-     update: (connection: Connection) => {
-       logger.settings.name = `[WCC]:[${connection.walletName}]`
++    },
++    update: (connection: Connection) => {
++      logger.settings.name = `[WCC]:[${connection.walletName}]`
 +      if (isFirefoxConnector && currentPassword === connection.password) return
 +      currentPassword = connection.password
++      connectorClient.setConnectionPassword(
++        Buffer.from(connection.password, 'hex'),
++      )
++    },
++    setConnectionConfig: (config: ConnectionConfig) =>
++      connectorClient.setConnectionConfig(config),
++  }
++}
 diff --git a/src/config.ts b/src/config.ts
 index 91c4d30..c4d7ee6 100644
 --- a/src/config.ts
