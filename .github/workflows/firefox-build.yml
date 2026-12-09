@@ -2,17 +2,30 @@ name: Build Firefox Stokenet XPI
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'README.md'
+    paths:
+      - 'src/**'
+      - 'patches/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'upstream.lock'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'LICENSE'
+      - '.github/workflows/firefox-build.yml'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: firefox-release-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
       version: ${{ steps.validate.outputs.version }}
+      source: ${{ steps.release.outputs.source }}
+      base-version: ${{ steps.release.outputs.base }}
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +34,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Determine release version
+        id: release
+        run: |
+          source=$(python3 scripts/release-version.py fingerprint)
+          git fetch origin main
+          base=$(git show FETCH_HEAD:package.json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).version")
+          git show FETCH_HEAD:README.md > "$RUNNER_TEMP/published-readme.md"
+          version=$(python3 scripts/release-version.py next "$base" "$source" "$RUNNER_TEMP/published-readme.md")
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: npm ci
       - run: npm test
       - run: npm run prepare:upstream
@@ -28,8 +52,12 @@ jobs:
       - run: npm ci --prefix .work/firefox
       - run: npm run test:upstream
       - run: npm run build:firefox
+        env:
+          FIREFOX_BUILD_VERSION: ${{ steps.release.outputs.version }}
       - name: Validate unsigned Stokenet package
         id: validate
+        env:
+          EXPECTED_VERSION: ${{ steps.release.outputs.version }}
         run: |
           python3 - <<'PY'
           import zipfile, json, os, re
@@ -39,6 +67,7 @@ jobs:
               assert 'Stokenet Test' in m['name']
               assert 'https://babylon-stokenet-gateway.radixdlt.com/*' in m['permissions']
               assert not any('mainnet' in p.lower() for p in m['permissions'])
+              assert m['version'] == os.environ['EXPECTED_VERSION']
               assert re.fullmatch(r'[0-9]+(?:\.[0-9]+){1,3}', m['version'])
               with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
                   print('version=' + m['version'], file=out)
@@ -65,14 +94,21 @@ jobs:
         env:
           BUILD_VERSION: ${{ needs.build.outputs.version }}
           ARTIFACT_ID: ${{ needs.build.outputs.artifact-id }}
+          BUILD_SOURCE: ${{ needs.build.outputs.source }}
+          BASE_VERSION: ${{ needs.build.outputs.base-version }}
         run: |
-          # Never publish a stale build over a newer source revision.
-          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
-            echo "Main has advanced; skipping README update."
+          # Documentation changes may advance main without changing build inputs.
+          if [ "$(python3 scripts/release-version.py fingerprint)" != "$BUILD_SOURCE" ]; then
+            echo "Main source has advanced; skipping stale publication."
+            exit 0
+          fi
+          if [ "$(node -p "require('./package.json').version")" != "$BASE_VERSION" ]; then
+            echo "Published version has advanced; skipping stale publication."
             exit 0
           fi
           python3 - <<'PY'
           import os, re
+          from datetime import date, timezone, datetime
           from pathlib import Path
           version = os.environ['BUILD_VERSION']
           artifact = os.environ['ARTIFACT_ID']
@@ -91,11 +127,29 @@ jobs:
               assert count == 1
           update('version', f'**Latest successful build: {version} · Stokenet only · Unsigned**')
           update('download', f'1. [Download version {version}]({run}/artifacts/{artifact}) or open the [successful build]({run}). See the [build history]({base}/actions/workflows/firefox-build.yml) for other builds.')
+          source = os.environ['BUILD_SOURCE']
+          assert re.fullmatch(r'[a-f0-9]{64}', source)
+          marker = '<!-- build-source:' + source + ' -->'
+          if re.search(r'<!-- build-source:[a-f0-9]{64} -->', content):
+              content = re.sub(r'<!-- build-source:[a-f0-9]{64} -->', marker, content)
+          else:
+              content = content.replace('<!-- build-version:end -->', '<!-- build-version:end -->\n' + marker, 1)
           path.write_text(content)
+          if version != os.environ['BASE_VERSION']:
+              changelog = Path('CHANGELOG.md')
+              previous = changelog.read_text()
+              assert previous.startswith('# Changelog\n')
+              day = datetime.now(timezone.utc).date().isoformat()
+              revision = os.environ['GITHUB_SHA']
+              entry = f'## {version} — {day}\n\n- Automated Stokenet test release from [source {revision[:7]}]({base}/commit/{revision}).\n- [Successful build]({run}).\n\n'
+              if version == '0.1.16':
+                  entry += '- Keep the Firefox pairing window open for wallet naming and account review.\n\n'
+              changelog.write_text(previous.replace('# Changelog\n\n', '# Changelog\n\n' + entry, 1))
           PY
-          if git diff --quiet -- README.md; then exit 0; fi
+          python3 scripts/release-version.py set "$BUILD_VERSION"
+          if git diff --quiet -- README.md CHANGELOG.md package.json package-lock.json; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add README.md
-          git commit -m "Update verified Firefox build download [skip ci]"
+          git add README.md CHANGELOG.md package.json package-lock.json
+          git commit -m "Publish Firefox $BUILD_VERSION and verified download [skip ci]"
           git push origin HEAD:main
