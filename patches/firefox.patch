@@ -468,7 +468,6 @@ index 0000000..30c5c29
 +
 +startBackground(content)
 diff --git a/src/chrome/background/message-handler.ts b/src/chrome/background/message-handler.ts
-index 2ce5a5b..5a9fe93 100644
 --- a/src/chrome/background/message-handler.ts
 +++ b/src/chrome/background/message-handler.ts
 @@ -1,3 +1,4 @@
@@ -501,10 +500,21 @@ index 2ce5a5b..5a9fe93 100644
          return focusTabByUrl(config.popup.pages.ledger)
            .map(() => ({
              sendConfirmation: false,
-@@ -223,13 +226,14 @@ export const BackgroundMessageHandler =
+@@ -219,18 +222,21 @@ export const BackgroundMessageHandler =
+         if (data?.discriminator === 'accountList') {
+           return getConnections()
+-            .map((connections) =>
++            .andThen((connections) => {
++              if (!Object.hasOwn(connections, message.walletPublicKey))
++                return errAsync(new Error('Unknown wallet'))
++              return ConnectionsClient(connections).updateAccounts(
+-              ConnectionsClient(connections).updateAccounts(
+                 message.walletPublicKey,
                  data.accounts,
-               ),
-             )
+-              ),
+-            )
++              ) ?? errAsync(new Error('Missing wallet connection'))
++            })
 -            .map(() => ({ sendConfirmation: false }))
 +            .map(() => ({ sendConfirmation: isFirefoxConnector }))
              .mapErr(() => ({ reason: 'failedToUpdateAccounts' }))
@@ -1459,7 +1469,6 @@ index 6469653..a0a4d1b 100644
    }
  
 diff --git a/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts b/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts
-index d27e9b4..ff79cef 100644
 --- a/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts
 +++ b/src/chrome/offscreen/wallet-connection/wallet-connection-client.ts
 @@ -1,3 +1,5 @@
@@ -1468,7 +1477,7 @@ index d27e9b4..ff79cef 100644
  import {
    ConnectionConfig,
    ConnectorClient,
-@@ -171,7 +173,13 @@ export const WalletConnectionClient = ({
+@@ -171,7 +173,14 @@ export const WalletConnectionClient = ({
      messageClient.onMessage(message, sender.tab?.id)
    }
  
@@ -1482,8 +1491,9 @@ index d27e9b4..ff79cef 100644
 +      })()
  
    connectorClient.connect()
++  let currentPassword = connectionPassword
  
-@@ -183,7 +191,7 @@ export const WalletConnectionClient = ({
+@@ -183,7 +192,9 @@ export const WalletConnectionClient = ({
        dAppRequestQueue.destroy()
        extensionToWalletQueue.destroy()
        incomingWalletMessageQueue.destroy()
@@ -1492,6 +1502,8 @@ index d27e9b4..ff79cef 100644
      },
      update: (connection: Connection) => {
        logger.settings.name = `[WCC]:[${connection.walletName}]`
++      if (isFirefoxConnector && currentPassword === connection.password) return
++      currentPassword = connection.password
 diff --git a/src/config.ts b/src/config.ts
 index 91c4d30..c4d7ee6 100644
 --- a/src/config.ts
@@ -2975,3 +2987,366 @@ new file mode 100644
 +}
 +retry.addEventListener('click', () => { void launch() })
 +void launch()
+
+diff --git a/src/pairing/state/connections.ts b/src/pairing/state/connections.ts
+--- a/src/pairing/state/connections.ts
++++ b/src/pairing/state/connections.ts
+@@ -1,160 +1,198 @@
+-import { getLinkingSignatureMessage } from './../../crypto/get-linking-message'
+-import { ed25519 } from '@noble/curves/ed25519'
+-import { Account } from '@radixdlt/radix-dapp-toolkit'
+-import { chromeLocalStore } from 'chrome/helpers/chrome-local-store'
+-import { LinkClientInteraction } from 'ledger/schemas'
+-import { errAsync } from 'neverthrow'
+-import { useEffect, useState } from 'react'
+-import { logger } from 'utils/logger'
+-
+-export type Connection = {
+-  walletName: string
+-  password: string
+-  walletPublicKey: string
+-  accounts: Account[]
+-}
+-
+-export type Connections = Record<string, Connection>
+-
+-export const useConnections = () => {
+-  const [connections, setConnections] = useState<Connections | null>(null)
+-
+-  useEffect(() => {
+-    chromeLocalStore.getItem('connections').map((result) => {
+-      if (JSON.stringify(result.connections) !== JSON.stringify(connections)) {
+-        setConnections(result.connections || {})
+-      }
+-    })
+-    const listener = (
+-      changes: Record<string, chrome.storage.StorageChange>,
+-      area: string,
+-    ) => {
+-      if (changes['connections'] && area === 'local') {
+-        setConnections(changes['connections'].newValue)
+-      }
+-    }
+-    chrome.storage.onChanged.addListener(listener)
+-
+-    return () => {
+-      chrome.storage.onChanged.removeListener(listener)
+-    }
+-  }, [])
+-
+-  return connections
+-}
+-
+-export type ConnectionsClient = ReturnType<typeof ConnectionsClient>
+-
+-/**
+- * Allows manipulation and listing of wallet connections known in Connector Extension.
+- */
+-export const ConnectionsClient = (connections?: Connections | null) => {
+-  const updateName = (walletName: string, connectionId: string) => {
+-    if (!connections) return
+-    const connection = {
+-      ...connections[connectionId],
+-      walletName,
+-    } satisfies Connection
+-
+-    return chromeLocalStore.setItem({
+-      connections: {
+-        ...connections,
+-        [connectionId]: connection,
+-      },
+-    })
+-  }
+-
+-  const remove = (connectionId: string) => {
+-    if (!connections) return
+-    const { [connectionId]: _, ...rest } = connections
+-    return chromeLocalStore.setItem({
+-      connections: rest,
+-    })
+-  }
+-
+-  const hasConnections = () => {
+-    return connections && Object.keys(connections).length > 0
+-  }
+-
+-  const isLoading = () => {
+-    return connections === null
+-  }
+-
+-  const entries = () => {
+-    return Object.entries(connections || {})
+-  }
+-
+-  const addOrUpdate = (
+-    password: string,
+-    interaction: LinkClientInteraction,
+-  ) => {
+-    const walletPublicKey = interaction.publicKey
+-    const signature = interaction.signature
+-    if (signature) {
+-      const message = getLinkingSignatureMessage(Buffer.from(password, 'hex'))
+-      const validSignature = ed25519.verify(signature, message, walletPublicKey)
+-
+-      if (!validSignature) {
+-        return errAsync({ cause: 'Invalid Signature' } as Error)
+-      }
+-    }
+-
+-    const knownConnection = connections && connections[walletPublicKey]
+-    const numberOfExistingConnections = Object.keys(connections || {}).length
+-    const updatedConnections = {
+-      connections: {
+-        ...(connections || {}),
+-        [walletPublicKey]: {
+-          walletName:
+-            knownConnection?.walletName ||
+-            `Radix Wallet ${numberOfExistingConnections + 1}`,
+-          walletPublicKey,
+-          password,
+-          accounts: knownConnection?.accounts || [],
+-        },
+-      },
+-    }
+-
+-    return chromeLocalStore.setItem(updatedConnections).map(() => ({
+-      isKnownConnection: !!knownConnection,
+-    }))
+-  }
+-
+-  const updateAccounts = (walletPublicKey: string, accounts: Account[]) => {
+-    if (!connections) return
+-    const connection = {
+-      ...connections[walletPublicKey],
+-      accounts,
+-    } satisfies Connection
+-    return chromeLocalStore.setItem({
+-      connections: {
+-        ...connections,
+-        [walletPublicKey]: connection,
+-      },
+-    })
+-  }
+-
+-  return {
+-    addOrUpdate,
+-    remove,
+-    entries,
+-    isLoading,
+-    updateName,
+-    hasConnections,
+-    updateAccounts,
+-    connections,
+-  }
+-}
+-
+-export const useConnectionsClient = () => {
+-  const connections = useConnections()
+-  const [connectionsClient, setConnectionsClient] = useState<ConnectionsClient>(
+-    ConnectionsClient(connections),
+-  )
+-
+-  useEffect(() => {
+-    setConnectionsClient(ConnectionsClient(connections))
+-  }, [connections])
+-
+-  return connectionsClient
+-}
++import { getLinkingSignatureMessage } from './../../crypto/get-linking-message'
++import { ed25519 } from '@noble/curves/ed25519'
++import { Account } from '@radixdlt/radix-dapp-toolkit'
++import { chromeLocalStore } from 'chrome/helpers/chrome-local-store'
++import { LinkClientInteraction } from 'ledger/schemas'
++import { errAsync, ResultAsync } from 'neverthrow'
++import { isFirefoxConnector } from 'firefox/platform'
++import { useEffect, useState } from 'react'
++import { logger } from 'utils/logger'
++
++export type Connection = {
++  walletName: string
++  password: string
++  walletPublicKey: string
++  accounts: Account[]
++}
++
++export type Connections = Record<string, Connection>
++
++export const useConnections = () => {
++  const [connections, setConnections] = useState<Connections | null>(null)
++
++  useEffect(() => {
++    chromeLocalStore.getItem('connections').map((result) => {
++      if (JSON.stringify(result.connections) !== JSON.stringify(connections)) {
++        setConnections(result.connections || {})
++      }
++    })
++    const listener = (
++      changes: Record<string, chrome.storage.StorageChange>,
++      area: string,
++    ) => {
++      if (changes['connections'] && area === 'local') {
++        setConnections(changes['connections'].newValue)
++      }
++    }
++    chrome.storage.onChanged.addListener(listener)
++
++    return () => {
++      chrome.storage.onChanged.removeListener(listener)
++    }
++  }, [])
++
++  return connections
++}
++
++export type ConnectionsClient = ReturnType<typeof ConnectionsClient>
++
++/**
++ * Allows manipulation and listing of wallet connections known in Connector Extension.
++ */
++// Firefox's popup and background share this origin-scoped lock. Always read
++// the latest wallet map inside it so rename and account updates cannot race.
++const mutateConnections = <T>(mutate: (current: Connections) => { next: Connections; result: T }) =>
++  ResultAsync.fromPromise(
++    navigator.locks.request('radix-firefox-wallet-connections', async () => {
++      const stored = await chromeLocalStore.getItem('connections')
++      if (stored.isErr()) throw stored.error
++      const { next, result } = mutate(stored.value.connections || {})
++      const saved = await chromeLocalStore.setItem({ connections: next })
++      if (saved.isErr()) throw saved.error
++      return result
++    }),
++    (error) => error as Error,
++  )
++
++export const ConnectionsClient = (connections?: Connections | null) => {
++  const updateName = (walletName: string, connectionId: string) => {
++    if (isFirefoxConnector) return mutateConnections((current) => {
++      if (!Object.hasOwn(current, connectionId)) throw new Error('Unknown wallet')
++      return { next: { ...current, [connectionId]: { ...current[connectionId], walletName } }, result: undefined }
++    })
++    if (!connections) return
++    const connection = {
++      ...connections[connectionId],
++      walletName,
++    } satisfies Connection
++
++    return chromeLocalStore.setItem({
++      connections: {
++        ...connections,
++        [connectionId]: connection,
++      },
++    })
++  }
++
++  const remove = (connectionId: string) => {
++    if (isFirefoxConnector) return mutateConnections((current) => {
++      const { [connectionId]: _, ...next } = current
++      return { next, result: undefined }
++    })
++    if (!connections) return
++    const { [connectionId]: _, ...rest } = connections
++    return chromeLocalStore.setItem({
++      connections: rest,
++    })
++  }
++
++  const hasConnections = () => {
++    return connections && Object.keys(connections).length > 0
++  }
++
++  const isLoading = () => {
++    return connections === null
++  }
++
++  const entries = () => {
++    return Object.entries(connections || {})
++  }
++
++  const addOrUpdate = (
++    password: string,
++    interaction: LinkClientInteraction,
++  ) => {
++    const walletPublicKey = interaction.publicKey
++    const signature = interaction.signature
++    if (signature) {
++      const message = getLinkingSignatureMessage(Buffer.from(password, 'hex'))
++      const validSignature = ed25519.verify(signature, message, walletPublicKey)
++
++      if (!validSignature) {
++        return errAsync({ cause: 'Invalid Signature' } as Error)
++      }
++    }
++
++    if (isFirefoxConnector) return mutateConnections((current) => {
++      const known = Object.hasOwn(current, walletPublicKey) ? current[walletPublicKey] : undefined
++      return {
++        next: { ...current, [walletPublicKey]: {
++          walletName: known?.walletName || `Radix Wallet ${Object.keys(current).length + 1}`,
++          walletPublicKey, password, accounts: known?.accounts || [],
++        } },
++        result: { isKnownConnection: !!known },
++      }
++    })
++    const knownConnection = connections && connections[walletPublicKey]
++    const numberOfExistingConnections = Object.keys(connections || {}).length
++    const updatedConnections = {
++      connections: {
++        ...(connections || {}),
++        [walletPublicKey]: {
++          walletName:
++            knownConnection?.walletName ||
++            `Radix Wallet ${numberOfExistingConnections + 1}`,
++          walletPublicKey,
++          password,
++          accounts: knownConnection?.accounts || [],
++        },
++      },
++    }
++
++    return chromeLocalStore.setItem(updatedConnections).map(() => ({
++      isKnownConnection: !!knownConnection,
++    }))
++  }
++
++  const updateAccounts = (walletPublicKey: string, accounts: Account[]) => {
++    if (isFirefoxConnector) return mutateConnections((current) => {
++      if (!Object.hasOwn(current, walletPublicKey)) throw new Error('Unknown wallet')
++      return { next: { ...current, [walletPublicKey]: { ...current[walletPublicKey], accounts } }, result: undefined }
++    })
++    if (!connections) return
++    const connection = {
++      ...connections[walletPublicKey],
++      accounts,
++    } satisfies Connection
++    return chromeLocalStore.setItem({
++      connections: {
++        ...connections,
++        [walletPublicKey]: connection,
++      },
++    })
++  }
++
++  return {
++    addOrUpdate,
++    remove,
++    entries,
++    isLoading,
++    updateName,
++    hasConnections,
++    updateAccounts,
++    connections,
++  }
++}
++
++export const useConnectionsClient = () => {
++  const connections = useConnections()
++  const [connectionsClient, setConnectionsClient] = useState<ConnectionsClient>(
++    ConnectionsClient(connections),
++  )
++
++  useEffect(() => {
++    setConnectionsClient(ConnectionsClient(connections))
++  }, [connections])
++
++  return connectionsClient
++}
