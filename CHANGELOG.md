@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.17 — 2026-12-09
+
+- Automated Stokenet test release from [source 364b9ee](https://github.com/Augustinjean55/radix-firefox-connector/commit/364b9eeb158cf20bb68d0624c29e8ed795623846).
+- [Successful build](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48274064716).
+
 ## 0.1.16 — 2026-12-09
 
 - Automated Stokenet test release from [source c0ede44](https://github.com/Augustinjean55/radix-firefox-connector/commit/c0ede4464d4aea87adf38a2a60f19eb27f373871).
