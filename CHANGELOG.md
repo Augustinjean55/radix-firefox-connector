@@ -4,11 +4,15 @@
 
 - Automated Stokenet test release from [source 1f0123c](https://github.com/Augustinjean55/radix-firefox-connector/commit/1f0123c1b73e2d2ea5309f55a4a2e97679b62129).
 - [Successful build](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48275760997).
+- Accept unsolicited mobile wallet account lists without an interaction ID, matching the Android and iOS protocols.
+- Added 11 regression tests for account message validation and multi-wallet persistence.
+- Maintainer confirmed account display works in Firefox on December 9, 2026.
 
 ## 0.1.17 — 2026-12-09
 
 - Automated Stokenet test release from [source 364b9ee](https://github.com/Augustinjean55/radix-firefox-connector/commit/364b9eeb158cf20bb68d0624c29e8ed795623846).
 - [Successful build](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48274064716).
+- Serialize wallet storage changes, await account persistence and avoid unnecessary WebRTC resets when the connection password is unchanged.
 
 ## 0.1.16 — 2026-12-09
 

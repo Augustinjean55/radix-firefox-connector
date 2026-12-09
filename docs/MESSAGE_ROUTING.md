@@ -1,15 +1,16 @@
-# Runtime port design — review required
+# Runtime message routing
 
-Upstream baseline is pinned by upstream.lock.
+Upstream baseline is pinned by upstream.lock. Firefox uses a persistent extension-owned background document and a targeted internal transport for background and offscreen peers. Runtime messages do not automatically loop back to the sending context, so internal confirmations use the explicit peer transport. Public dApp requests are routed through a dedicated validated browser ingress, not through arbitrary internal tRPC ports.
 
-The Chromium service worker and offscreen document currently exchange runtime messages and tRPC requests. Firefox cannot be supported merely by replacing the manifest. In particular, runtime messages do not automatically loop back to the sending extension context; putting both clients in the same document without a transport adapter would break confirmations. The two tRPC handlers also require explicit routing so a port is not accidentally accepted by both.
+## Current implementation
 
-## Required changes before enabling a build
-- Introduce a targeted internal transport for background/offscreen peers, preserving message IDs, confirmations, tab ID and sender metadata. Keep content-script messages separate; do not trust a caller-provided origin or tab ID as browser metadata.
-- Route tRPC ports to exactly one handler. Preserve public/internal procedure boundaries and reject unexpected callers.
-- Initialize options and session data before connecting wallets; test recovery from event-page suspension and browser restart.
-- Do not use a hidden tab or artificial keepalive to evade browser lifecycle policy. Evaluate supported event-page lifecycle and reconnect behavior.
-- Return a protocol-compatible Ledger error for recognized hardware requests; never open a hardware-signing flow in the Firefox build or substitute software signing.
-- Maintain existing cryptography, pairing, queues, session binding and dApp response routing. Audit inherited behavior separately.
+- Internal message IDs and confirmations are preserved with bounded confirmation waits. Browser tab and origin metadata are derived from the sender rather than trusted from dApp input.
+- Options, session routing and persisted wallet connections are initialized before handling dApp requests.
+- Wallet-specific connection clients route account snapshots to the background storage handler. Android and iOS snapshots can omit interactionId; the internal envelope still has a separate message ID. Account field types remain validated.
+- Connection-map mutations are serialized across Firefox extension contexts. Account updates are acknowledged after persistence and unknown wallets are rejected. Unchanged connection passwords do not trigger unnecessary resets.
+- Stokenet interaction checks, replay rejection and cancellation binding remain active. Ledger requests return the unsupported error format; no hardware or substitute signing flow is enabled.
+- The pairing window stays open for wallet naming and account review.
 
-The experimental manifest generator is deliberately not a release build. The Chrome-specific CRXJS bundler may require replacement or postprocessing. No runtime patch has been made yet.
+## Verification
+
+Version 0.1.18 includes protocol and multi-wallet persistence regression tests. The maintainer confirmed working account display. Live multi-wallet routing, transaction authorization and browser-restart recovery require further documented verification. See [architecture](ARCHITECTURE.md) and [testing](TESTING.md).

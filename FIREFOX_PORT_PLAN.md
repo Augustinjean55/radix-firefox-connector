@@ -7,7 +7,11 @@ The current target is an unsigned Firefox desktop extension for Stokenet only. T
 - [x] Pinned upstream source and license.
 - [x] Firefox background runtime, WebRTC and browser messaging port.
 - [x] Stokenet validation and direct Ledger rejection.
-- [x] Automated build and XPI artifact.
+- [x] Automated build, XPI artifact, version and verified download publication.
+- [x] Mobile account-list protocol compatibility and automated persistence regression tests.
+- [x] Maintainer confirmation of account display in Firefox 0.1.18.
+- [ ] Live multi-wallet, account rename and reconnect verification.
+- [ ] Design and test optional local USB/Ledger bridge, including emulator and physical hardware verification; not implemented.
 - [ ] Complete documented live wallet and browser test matrix.
 - [ ] Independent security assessment and remediation.
 - [ ] Public distribution licensing and branding review.

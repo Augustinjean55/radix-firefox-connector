@@ -4,7 +4,7 @@
 
 The December 8, 2026 baseline used `npm audit --omit=dev` on the original prepared source. It reported 78 package findings, including transitive findings and six critical entries. The reviewed Firefox lockfile reports zero production findings. A full audit identifies 23 development findings, with zero critical, nine high, eleven moderate and three low. The remaining affected package paths are absent from both Firefox bundles.
 
-The review compares the original and updated audit package paths with the Rollup module inventories for the extension pages and content script. An inventory shows which package modules contributed code to a bundle. Independent security validation and a live Stokenet wallet session remain pending.
+The review compares the original and updated audit package paths with the Rollup module inventories for the extension pages and content script. An inventory shows which package modules contributed code to a bundle. Independent security validation and complete live Stokenet transaction testing remain pending.
 
 The Radix WebRTC, schema, dApp toolkit and gateway SDK tarballs retain their pinned versions and integrity hashes. The updates patch Valibot, Zod, tRPC, React Router and UUID. Firefox keeps Stokenet network validation with the default Radix Wallet signaling profile, and Ledger remains disabled.
 
@@ -102,7 +102,13 @@ The Radix WebRTC, schema, dApp toolkit and gateway SDK tarballs retain their pin
 | `yaml` | moderate | No | Cleared in the reviewed audit. |
 | `zod` | high | Yes | Cleared in the reviewed audit. |
 
+## Latest recorded manual audit
+
+The December 9, 2026 [GitHub Actions audit](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48247513072) confirmed zero production findings in both the root and prepared Firefox dependency graphs; the full Firefox audit reported 23 findings (0 critical, 9 high, 11 moderate, 3 low). This is a dated result, not a new audit of version 0.1.18. No new dependency versions were introduced by the account-list fix. Development findings still warrant review for build-time and supply-chain risk.
+
 ## Recheck
+
+Run [Dependency Security Audit](https://github.com/Augustinjean55/radix-firefox-connector/actions/workflows/dependency-audit.yml) manually via Run workflow. JSON reports are retained for 30 days. The audit is independent of the Firefox build; no scheduled audit, automatic dependency fixes or mandatory audit gate are configured.
 
 After preparing the Firefox worktree and running the build, audit its dependency graph and compare the reported package paths with `dependency-inventory-firefox.json` and `dependency-inventory-firefox-content.json` in that worktree.
 

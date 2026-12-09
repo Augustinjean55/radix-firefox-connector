@@ -12,7 +12,8 @@ An independent Firefox desktop port of the Radix Wallet Connector, using the exi
 ## Features
 
 - QR pairing with the Radix mobile wallet.
-- Original connector interface, including linked wallets, account lists and wallet management.
+- Original connector interface, including linked wallets, expandable account lists and wallet management.
+- Mobile wallet account-list compatibility (Android and iOS message formats), with separate per-wallet storage.
 - Firefox-specific background communication and WebRTC compatibility.
 - Stokenet account requests and transaction interactions.
 - Desktop notifications and a dedicated connector window.
@@ -57,6 +58,9 @@ python3 tests/firefox-smoke.py dist/radix-firefox-connector-stokenet.xpi
 
 - [Changelog](CHANGELOG.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Message routing](docs/MESSAGE_ROUTING.md)
+- [Transport status](docs/TRANSPORT_STATUS.md)
+- [Development roadmap](FIREFOX_PORT_PLAN.md)
 - [Test checklist](docs/TESTING.md)
 - [Dependency audit](docs/DEPENDENCY_AUDIT.md)
 - [Security and vulnerability reporting](SECURITY.md)
@@ -64,6 +68,8 @@ python3 tests/firefox-smoke.py dist/radix-firefox-connector-stokenet.xpi
 - [Upstream attribution and modifications](NOTICE.md)
 
 ## Status and attribution
+
+The maintainer confirmed working wallet account display in Firefox with version 0.1.18 on December 9, 2026. Automated account-list and multi-wallet persistence tests pass; live multi-wallet, authorization, transaction and reconnection scenarios still require documented testing.
 
 The download above points to a successful automated test and package build. A successful build is not an independent security audit. Live mobile-wallet authorization, confirmed and rejected Stokenet transactions, and reconnection still require documented validation. Use test assets only.
 

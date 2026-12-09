@@ -7,3 +7,5 @@ Run the unit tests, upstream tests and Firefox package build as documented in th
 Never commit wallet secrets, pairing passwords, private logs, credentials or generated dependency directories. Keep Mainnet disabled in test builds. Report vulnerabilities privately as described in SECURITY.md.
 
 Do not modify upstream attribution or distribute Radix marks without appropriate permission.
+
+The Firefox build automatically versions and publishes successful source updates. Documentation-only changes do not increment the version. Run the separate Dependency Security Audit manually when dependency changes or release preparation warrant a new review. Do not treat a successful build or dependency audit as a security assessment.

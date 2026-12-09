@@ -27,6 +27,7 @@ Upstream material remains subject to its original copyright and attribution noti
 - `src/chrome/helpers/get-popup-id.ts`
 - `src/chrome/helpers/get-tab-by-id.ts`
 - `src/chrome/helpers/get-tabs-by-origin.ts`
+- `src/chrome/helpers/open-pairing-popup.ts`
 - `src/chrome/helpers/send-message-to-tab.ts`
 - `src/chrome/helpers/send-message.ts`
 - `src/chrome/helpers/set-item.ts`
@@ -41,11 +42,12 @@ Upstream material remains subject to its original copyright and attribution noti
 - `src/chrome/offscreen/wallet-connection/messages-router.ts`
 - `src/chrome/offscreen/wallet-connection/wallet-connection-client.ts`
 - `src/config.ts`
+- `src/firefox/account-list.test.ts`
 - `src/firefox/background.html`
 - `src/firefox/background.ts`
+- `src/firefox/internal-transport.d.mts`
 - `src/firefox/launcher.html`
 - `src/firefox/launcher.ts`
-- `src/firefox/internal-transport.d.mts`
 - `src/firefox/manifest.json`
 - `src/firefox/message-client-adapter.d.mts`
 - `src/firefox/platform.ts`
@@ -58,10 +60,10 @@ Upstream material remains subject to its original copyright and attribution noti
 - `src/options/index.ts`
 - `src/options/options.tsx`
 - `src/pairing/components/pairing-header.tsx`
-- `src/pairing/pairing.tsx`
 - `src/pairing/index.html`
+- `src/pairing/pairing.tsx`
+- `src/pairing/state/connections.ts`
 - `vite.config.ts`
 - `vite.firefox.config.ts`
-- `src/chrome/helpers/open-pairing-popup.ts`
 
 No affiliation with or endorsement by Radix is claimed. The upstream license does not grant trademark rights for derivative works. Public distribution of the current branding requires separate review and, where needed, permission or replacement. Retain the upstream license and applicable notices in any distribution.
