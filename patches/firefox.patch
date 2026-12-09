@@ -3224,19 +3224,654 @@ index 0000000..bc6894d
 +  })
 +})
 diff --git a/src/ledger/schemas.ts b/src/ledger/schemas.ts
-index cb3979b..f814639 100644
 --- a/src/ledger/schemas.ts
 +++ b/src/ledger/schemas.ts
-@@ -1,5 +1,9 @@
- import { z, literal, object, string, union, boolean, number } from 'zod'
- import { LedgerErrorCode } from './wrapper/constants'
+@@ -1,320 +1,325 @@
+-import { z, literal, object, string, union, boolean, number } from 'zod'
+-import { LedgerErrorCode } from './wrapper/constants'
+-
+-const curve = union([literal('curve25519'), literal('secp256k1')])
+-
+-const ledgerDeviceModel = union([
+-  literal('nanoS'),
+-  literal('nanoS+'),
+-  literal('nanoX'),
+-])
+-
+-const ledgerDiscriminator = union([
+-  literal('getDeviceInfo'),
+-  literal('derivePublicKeys'),
+-  literal('signTransaction'),
+-  literal('signSubintentHash'),
+-  literal('signChallenge'),
+-  literal('deriveAndDisplayAddress'),
+-])
+-
+-export const LedgerDiscriminator: Record<
+-  z.infer<typeof ledgerDiscriminator>,
+-  string
+-> = {
+-  getDeviceInfo: 'getDeviceInfo',
+-  derivePublicKeys: 'derivePublicKeys',
+-  signTransaction: 'signTransaction',
+-  signSubintentHash: 'signSubintentHash',
+-  signChallenge: 'signChallenge',
+-  deriveAndDisplayAddress: 'deriveAndDisplayAddress',
+-} as const
+-
+-export const LedgerDeviceSchema = object({
+-  name: string().optional(),
+-  model: ledgerDeviceModel,
+-  id: string(),
+-})
+-
+-export type LedgerDevice = z.infer<typeof LedgerDeviceSchema>
+-
+-export const KeyParametersSchema = object({
+-  curve,
+-  derivationPath: string(),
+-})
+-
+-export type KeyParameters = z.infer<typeof KeyParametersSchema>
+-
+-export const LedgerDeviceIdRequestSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('getDeviceInfo'),
+-})
+-
+-export type LedgerDeviceIdRequest = z.infer<typeof LedgerDeviceIdRequestSchema>
+-
+-export const LedgerDeriveAndDisplayAddressRequestSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('deriveAndDisplayAddress'),
+-  keyParameters: KeyParametersSchema,
+-  ledgerDevice: LedgerDeviceSchema,
+-})
+-
+-export type LedgerDeriveAndDisplayAddressRequest = z.infer<
+-  typeof LedgerDeriveAndDisplayAddressRequestSchema
+->
+-
+-export const LedgerPublicKeyRequestSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('derivePublicKeys'),
+-  keysParameters: KeyParametersSchema.array(),
+-  ledgerDevice: LedgerDeviceSchema,
+-})
+-
+-export type LedgerPublicKeyRequest = z.infer<
+-  typeof LedgerPublicKeyRequestSchema
+->
+-
+-export const LedgerSignTransactionRequestSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('signTransaction'),
+-  signers: KeyParametersSchema.array(),
+-  ledgerDevice: LedgerDeviceSchema,
+-  displayHash: boolean(),
+-  compiledTransactionIntent: string(),
+-  mode: union([literal('verbose'), literal('summary')]).optional(),
+-})
+-
+-export type LedgerSignTransactionRequest = z.infer<
+-  typeof LedgerSignTransactionRequestSchema
+->
+-
+-export const LedgerSignChallengeRequestSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('signChallenge'),
+-  signers: KeyParametersSchema.array(),
+-  ledgerDevice: LedgerDeviceSchema,
+-  challenge: string(),
+-  origin: string(),
+-  dAppDefinitionAddress: string(),
+-})
+-
+-export type LedgerSignChallengeRequest = z.infer<
+-  typeof LedgerSignChallengeRequestSchema
+->
+-
+-export const LedgerSignSubintentHashRequestSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('signSubintentHash'),
+-  signers: KeyParametersSchema.array(),
+-  ledgerDevice: LedgerDeviceSchema,
+-  subintentHash: string(),
+-})
+-
+-export type LedgerSignSubintentHashRequest = z.infer<
+-  typeof LedgerSignSubintentHashRequestSchema
+->
+-
+-export const LedgerRequestSchema = union([
+-  LedgerDeviceIdRequestSchema,
+-  LedgerPublicKeyRequestSchema,
+-  LedgerSignTransactionRequestSchema,
+-  LedgerSignSubintentHashRequestSchema,
+-  LedgerSignChallengeRequestSchema,
+-  LedgerDeriveAndDisplayAddressRequestSchema,
+-]).describe('LedgerRequest')
+-
+-export type LedgerRequest = z.infer<typeof LedgerRequestSchema>
+-
+-export const LedgerDeviceIdResponseSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('getDeviceInfo'),
+-  success: object({
+-    model: ledgerDeviceModel,
+-    id: string(),
+-  }),
+-})
+-
+-export type LedgerDeviceIdResponse = z.infer<
+-  typeof LedgerDeviceIdResponseSchema
+->
+-
+-export const DerivedPublicKeySchema = object({
+-  curve,
+-  publicKey: string(),
+-  derivationPath: string(),
+-})
+-
+-export type DerivedPublicKey = z.infer<typeof DerivedPublicKeySchema>
+-
+-export const DerivedAddressSchema = object({
+-  derivedKey: DerivedPublicKeySchema,
+-  address: string(),
+-})
+-
+-export type DerivedAddress = z.infer<typeof DerivedAddressSchema>
+-
+-export const SignatureOfSignerSchema = object({
+-  derivedPublicKey: DerivedPublicKeySchema,
+-  signature: string(),
+-})
+-
+-export type AccountListMessage = z.infer<typeof AccountListMessage>
+-export const AccountListMessage = object({
+-  interactionId: string(),
+-  discriminator: literal('accountList'),
+-  accounts: object({
+-    address: string(),
+-    label: string(),
+-    appearanceId: number(),
+-  }).array(),
+-})
+-
+-export type LinkClientInteraction = z.infer<typeof LinkClientInteraction>
+-export const LinkClientInteraction = object({
+-  discriminator: literal('linkClient'),
+-  publicKey: string(),
+-  signature: string().optional(),
+-})
+-
+-export type SignatureOfSigner = z.infer<typeof SignatureOfSignerSchema>
+-
+-export const LedgerPublicKeyResponseSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('derivePublicKeys'),
+-  success: DerivedPublicKeySchema.array(),
+-})
+-
+-export type LedgerPublicKeyResponse = z.infer<
+-  typeof LedgerPublicKeyResponseSchema
+->
+-
+-export const LedgerSignTransactionResponseSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('signTransaction'),
+-  success: SignatureOfSignerSchema.array(),
+-})
+-
+-export type LedgerSignTransactionResponse = z.infer<
+-  typeof LedgerSignTransactionResponseSchema
+->
+-
+-export const LedgerDeriveAndDisplayAddressResponseSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('deriveAndDisplayAddress'),
+-  success: DerivedAddressSchema,
+-})
+-
+-export const LedgerSignChallengeResponseSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('signChallenge'),
+-  success: SignatureOfSignerSchema.array(),
+-})
+-
+-export type LedgerSignChallengeResponse = z.infer<
+-  typeof LedgerSignChallengeResponseSchema
+->
+-
+-export const LedgerErrorResponseSchema = object({
+-  interactionId: string(),
+-  discriminator: ledgerDiscriminator,
+-  error: object({
+-    code: number(),
+-    message: string(),
+-  }),
+-})
+-
+-export const LedgerSignSubintentHashResponseSchema = object({
+-  interactionId: string(),
+-  discriminator: literal('signSubintentHash'),
+-  success: SignatureOfSignerSchema.array(),
+-})
+-
+-export type LedgerSignSubintentHashResponse = z.infer<
+-  typeof LedgerSignSubintentHashResponseSchema
+->
+-
+-export const LedgerSuccessResponseSchema = union([
+-  LedgerDeviceIdResponseSchema,
+-  LedgerPublicKeyResponseSchema,
+-  LedgerSignTransactionResponseSchema,
+-  LedgerSignSubintentHashResponseSchema,
+-  LedgerSignChallengeResponseSchema,
+-  LedgerDeriveAndDisplayAddressResponseSchema,
+-])
+-
+-export type LedgerSuccessResponse = z.infer<typeof LedgerSuccessResponseSchema>
+-
+-export type LedgerErrorResponse = z.infer<typeof LedgerErrorResponseSchema>
+-
+-export const LedgerResponseSchema = union([
+-  LedgerSuccessResponseSchema,
+-  LedgerErrorResponseSchema,
+-])
+-
+-export type LedgerResponse = z.infer<typeof LedgerResponseSchema>
+-
+-export const isLedgerRequest = (message: any): message is LedgerRequest =>
+-  [
+-    'getDeviceInfo',
+-    'derivePublicKeys',
+-    'signTransaction',
+-    'signChallenge',
+-    'signSubintentHash',
+-    'deriveAndDisplayAddress',
+-  ].includes(message?.discriminator)
+-
+-export const isDeviceIdRequest = (
+-  message?: LedgerRequest,
+-): message is LedgerDeviceIdRequest =>
+-  message?.discriminator === 'getDeviceInfo'
+-
+-export const isPublicKeyRequest = (
+-  message?: LedgerRequest,
+-): message is LedgerPublicKeyRequest =>
+-  message?.discriminator === 'derivePublicKeys'
+-
+-export const isSignTransactionRequest = (
+-  message?: LedgerRequest,
+-): message is LedgerSignTransactionRequest =>
+-  message?.discriminator === 'signTransaction'
+-
+-export const isSignChallengeRequest = (
+-  message?: LedgerRequest,
+-): message is LedgerSignChallengeRequest =>
+-  message?.discriminator === 'signChallenge'
+-
+-export const createLedgerSuccessResponse = <T extends LedgerRequest, E>(
+-  { interactionId, discriminator }: T,
+-  success: E,
+-): {
+-  interactionId: string
+-  discriminator: T['discriminator']
+-  success: E
+-} => ({
+-  interactionId,
+-  discriminator,
+-  success,
+-})
+-
+-export const createLedgerErrorResponse = (
+-  {
+-    interactionId,
+-    discriminator,
+-  }: Pick<LedgerRequest, 'interactionId' | 'discriminator'>,
+-  message: string,
+-): LedgerErrorResponse => {
+-  const errorMapping: Record<string, number> = {
+-    '6e38': LedgerErrorCode.BlindSigningNotEnabledButRequired,
+-    '6e50': LedgerErrorCode.UserRejectedSigningOfTransaction,
+-  }
+-  return {
+-    interactionId,
+-    discriminator,
+-    error: {
+-      code: errorMapping[message]
+-        ? errorMapping[message]
+-        : LedgerErrorCode.Generic,
+-      message: message,
+-    },
+-  }
+-}
++import { z, literal, object, string, union, boolean, number } from 'zod'
++import { LedgerErrorCode } from './wrapper/constants'
 +import { isFirefoxConnector } from 'firefox/platform'
 +
 +// Firefox's extension CSP blocks Zod's dynamic compilation probe.
 +if (isFirefoxConnector) z.config({ jitless: true })
- 
- const curve = union([literal('curve25519'), literal('secp256k1')])
- 
++
++const curve = union([literal('curve25519'), literal('secp256k1')])
++
++const ledgerDeviceModel = union([
++  literal('nanoS'),
++  literal('nanoS+'),
++  literal('nanoX'),
++])
++
++const ledgerDiscriminator = union([
++  literal('getDeviceInfo'),
++  literal('derivePublicKeys'),
++  literal('signTransaction'),
++  literal('signSubintentHash'),
++  literal('signChallenge'),
++  literal('deriveAndDisplayAddress'),
++])
++
++export const LedgerDiscriminator: Record<
++  z.infer<typeof ledgerDiscriminator>,
++  string
++> = {
++  getDeviceInfo: 'getDeviceInfo',
++  derivePublicKeys: 'derivePublicKeys',
++  signTransaction: 'signTransaction',
++  signSubintentHash: 'signSubintentHash',
++  signChallenge: 'signChallenge',
++  deriveAndDisplayAddress: 'deriveAndDisplayAddress',
++} as const
++
++export const LedgerDeviceSchema = object({
++  name: string().optional(),
++  model: ledgerDeviceModel,
++  id: string(),
++})
++
++export type LedgerDevice = z.infer<typeof LedgerDeviceSchema>
++
++export const KeyParametersSchema = object({
++  curve,
++  derivationPath: string(),
++})
++
++export type KeyParameters = z.infer<typeof KeyParametersSchema>
++
++export const LedgerDeviceIdRequestSchema = object({
++  interactionId: string(),
++  discriminator: literal('getDeviceInfo'),
++})
++
++export type LedgerDeviceIdRequest = z.infer<typeof LedgerDeviceIdRequestSchema>
++
++export const LedgerDeriveAndDisplayAddressRequestSchema = object({
++  interactionId: string(),
++  discriminator: literal('deriveAndDisplayAddress'),
++  keyParameters: KeyParametersSchema,
++  ledgerDevice: LedgerDeviceSchema,
++})
++
++export type LedgerDeriveAndDisplayAddressRequest = z.infer<
++  typeof LedgerDeriveAndDisplayAddressRequestSchema
++>
++
++export const LedgerPublicKeyRequestSchema = object({
++  interactionId: string(),
++  discriminator: literal('derivePublicKeys'),
++  keysParameters: KeyParametersSchema.array(),
++  ledgerDevice: LedgerDeviceSchema,
++})
++
++export type LedgerPublicKeyRequest = z.infer<
++  typeof LedgerPublicKeyRequestSchema
++>
++
++export const LedgerSignTransactionRequestSchema = object({
++  interactionId: string(),
++  discriminator: literal('signTransaction'),
++  signers: KeyParametersSchema.array(),
++  ledgerDevice: LedgerDeviceSchema,
++  displayHash: boolean(),
++  compiledTransactionIntent: string(),
++  mode: union([literal('verbose'), literal('summary')]).optional(),
++})
++
++export type LedgerSignTransactionRequest = z.infer<
++  typeof LedgerSignTransactionRequestSchema
++>
++
++export const LedgerSignChallengeRequestSchema = object({
++  interactionId: string(),
++  discriminator: literal('signChallenge'),
++  signers: KeyParametersSchema.array(),
++  ledgerDevice: LedgerDeviceSchema,
++  challenge: string(),
++  origin: string(),
++  dAppDefinitionAddress: string(),
++})
++
++export type LedgerSignChallengeRequest = z.infer<
++  typeof LedgerSignChallengeRequestSchema
++>
++
++export const LedgerSignSubintentHashRequestSchema = object({
++  interactionId: string(),
++  discriminator: literal('signSubintentHash'),
++  signers: KeyParametersSchema.array(),
++  ledgerDevice: LedgerDeviceSchema,
++  subintentHash: string(),
++})
++
++export type LedgerSignSubintentHashRequest = z.infer<
++  typeof LedgerSignSubintentHashRequestSchema
++>
++
++export const LedgerRequestSchema = union([
++  LedgerDeviceIdRequestSchema,
++  LedgerPublicKeyRequestSchema,
++  LedgerSignTransactionRequestSchema,
++  LedgerSignSubintentHashRequestSchema,
++  LedgerSignChallengeRequestSchema,
++  LedgerDeriveAndDisplayAddressRequestSchema,
++]).describe('LedgerRequest')
++
++export type LedgerRequest = z.infer<typeof LedgerRequestSchema>
++
++export const LedgerDeviceIdResponseSchema = object({
++  interactionId: string(),
++  discriminator: literal('getDeviceInfo'),
++  success: object({
++    model: ledgerDeviceModel,
++    id: string(),
++  }),
++})
++
++export type LedgerDeviceIdResponse = z.infer<
++  typeof LedgerDeviceIdResponseSchema
++>
++
++export const DerivedPublicKeySchema = object({
++  curve,
++  publicKey: string(),
++  derivationPath: string(),
++})
++
++export type DerivedPublicKey = z.infer<typeof DerivedPublicKeySchema>
++
++export const DerivedAddressSchema = object({
++  derivedKey: DerivedPublicKeySchema,
++  address: string(),
++})
++
++export type DerivedAddress = z.infer<typeof DerivedAddressSchema>
++
++export const SignatureOfSignerSchema = object({
++  derivedPublicKey: DerivedPublicKeySchema,
++  signature: string(),
++})
++
++export type AccountListMessage = z.infer<typeof AccountListMessage>
++export const AccountListMessage = object({
++  // Android and iOS send unsolicited account snapshots without an interaction ID.
++  interactionId: string().optional(),
++  discriminator: literal('accountList'),
++  accounts: object({
++    address: string(),
++    label: string(),
++    appearanceId: number(),
++  }).array(),
++})
++
++export type LinkClientInteraction = z.infer<typeof LinkClientInteraction>
++export const LinkClientInteraction = object({
++  discriminator: literal('linkClient'),
++  publicKey: string(),
++  signature: string().optional(),
++})
++
++export type SignatureOfSigner = z.infer<typeof SignatureOfSignerSchema>
++
++export const LedgerPublicKeyResponseSchema = object({
++  interactionId: string(),
++  discriminator: literal('derivePublicKeys'),
++  success: DerivedPublicKeySchema.array(),
++})
++
++export type LedgerPublicKeyResponse = z.infer<
++  typeof LedgerPublicKeyResponseSchema
++>
++
++export const LedgerSignTransactionResponseSchema = object({
++  interactionId: string(),
++  discriminator: literal('signTransaction'),
++  success: SignatureOfSignerSchema.array(),
++})
++
++export type LedgerSignTransactionResponse = z.infer<
++  typeof LedgerSignTransactionResponseSchema
++>
++
++export const LedgerDeriveAndDisplayAddressResponseSchema = object({
++  interactionId: string(),
++  discriminator: literal('deriveAndDisplayAddress'),
++  success: DerivedAddressSchema,
++})
++
++export const LedgerSignChallengeResponseSchema = object({
++  interactionId: string(),
++  discriminator: literal('signChallenge'),
++  success: SignatureOfSignerSchema.array(),
++})
++
++export type LedgerSignChallengeResponse = z.infer<
++  typeof LedgerSignChallengeResponseSchema
++>
++
++export const LedgerErrorResponseSchema = object({
++  interactionId: string(),
++  discriminator: ledgerDiscriminator,
++  error: object({
++    code: number(),
++    message: string(),
++  }),
++})
++
++export const LedgerSignSubintentHashResponseSchema = object({
++  interactionId: string(),
++  discriminator: literal('signSubintentHash'),
++  success: SignatureOfSignerSchema.array(),
++})
++
++export type LedgerSignSubintentHashResponse = z.infer<
++  typeof LedgerSignSubintentHashResponseSchema
++>
++
++export const LedgerSuccessResponseSchema = union([
++  LedgerDeviceIdResponseSchema,
++  LedgerPublicKeyResponseSchema,
++  LedgerSignTransactionResponseSchema,
++  LedgerSignSubintentHashResponseSchema,
++  LedgerSignChallengeResponseSchema,
++  LedgerDeriveAndDisplayAddressResponseSchema,
++])
++
++export type LedgerSuccessResponse = z.infer<typeof LedgerSuccessResponseSchema>
++
++export type LedgerErrorResponse = z.infer<typeof LedgerErrorResponseSchema>
++
++export const LedgerResponseSchema = union([
++  LedgerSuccessResponseSchema,
++  LedgerErrorResponseSchema,
++])
++
++export type LedgerResponse = z.infer<typeof LedgerResponseSchema>
++
++export const isLedgerRequest = (message: any): message is LedgerRequest =>
++  [
++    'getDeviceInfo',
++    'derivePublicKeys',
++    'signTransaction',
++    'signChallenge',
++    'signSubintentHash',
++    'deriveAndDisplayAddress',
++  ].includes(message?.discriminator)
++
++export const isDeviceIdRequest = (
++  message?: LedgerRequest,
++): message is LedgerDeviceIdRequest =>
++  message?.discriminator === 'getDeviceInfo'
++
++export const isPublicKeyRequest = (
++  message?: LedgerRequest,
++): message is LedgerPublicKeyRequest =>
++  message?.discriminator === 'derivePublicKeys'
++
++export const isSignTransactionRequest = (
++  message?: LedgerRequest,
++): message is LedgerSignTransactionRequest =>
++  message?.discriminator === 'signTransaction'
++
++export const isSignChallengeRequest = (
++  message?: LedgerRequest,
++): message is LedgerSignChallengeRequest =>
++  message?.discriminator === 'signChallenge'
++
++export const createLedgerSuccessResponse = <T extends LedgerRequest, E>(
++  { interactionId, discriminator }: T,
++  success: E,
++): {
++  interactionId: string
++  discriminator: T['discriminator']
++  success: E
++} => ({
++  interactionId,
++  discriminator,
++  success,
++})
++
++export const createLedgerErrorResponse = (
++  {
++    interactionId,
++    discriminator,
++  }: Pick<LedgerRequest, 'interactionId' | 'discriminator'>,
++  message: string,
++): LedgerErrorResponse => {
++  const errorMapping: Record<string, number> = {
++    '6e38': LedgerErrorCode.BlindSigningNotEnabledButRequired,
++    '6e50': LedgerErrorCode.UserRejectedSigningOfTransaction,
++  }
++  return {
++    interactionId,
++    discriminator,
++    error: {
++      code: errorMapping[message]
++        ? errorMapping[message]
++        : LedgerErrorCode.Generic,
++      message: message,
++    },
++  }
++}
 diff --git a/src/options/index.ts b/src/options/index.ts
 index 0801da0..ea761f1 100644
 --- a/src/options/index.ts
@@ -4188,3 +4823,110 @@ diff --git a/src/pairing/state/connections.ts b/src/pairing/state/connections.ts
 +
 +  return connectionsClient
 +}
+
+diff --git a/src/firefox/account-list.test.ts b/src/firefox/account-list.test.ts
+new file mode 100644
+--- /dev/null
++++ b/src/firefox/account-list.test.ts
+@@ -0,0 +1,101 @@
++import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
++import { AccountListMessage, LedgerSignTransactionRequestSchema } from 'ledger/schemas'
++import { ConnectionsClient, type Connections } from 'pairing/state/connections'
++import { createMessage } from 'chrome/messages/create-message'
++
++vi.mock('firefox/platform', () => ({ isFirefoxConnector: true }))
++const storage = vi.hoisted(() => ({ connections: {} as Record<string, any> }))
++vi.mock('chrome/helpers/chrome-local-store', async () => {
++  const { okAsync } = await import('neverthrow')
++  return {
++    chromeLocalStore: {
++      getItem: () => okAsync({ connections: structuredClone(storage.connections) }),
++      setItem: (value: { connections: Connections }) => {
++        storage.connections = structuredClone(value.connections)
++        return okAsync(undefined)
++      },
++    },
++  }
++})
++
++const accountA = { address: 'account_tdx_2_test_a', label: 'TestNet', appearanceId: 0 }
++const accountB = { address: 'account_tdx_2_test_b', label: 'DROPIX dApp', appearanceId: 1 }
++const accountC = { address: 'account_tdx_2_test_c', label: 'User', appearanceId: 2 }
++
++describe('mobile wallet account list protocol', () => {
++  it.each(['Android', 'iOS'])('accepts %s account snapshots without interactionId', () => {
++    const message = { discriminator: 'accountList', accounts: [accountA, accountB, accountC] }
++    const result = AccountListMessage.safeParse(message)
++    expect(result.success).toBe(true)
++    if (!result.success) throw result.error
++    const routed = createMessage.walletToExtension('offScreen', result.data, 'wallet-a')
++    expect(routed.walletPublicKey).toBe('wallet-a')
++    expect(routed.data).toEqual(message)
++    expect(routed.messageId).toBeTruthy()
++  })
++
++  it('accepts legacy snapshots and empty lists', () => {
++    expect(AccountListMessage.safeParse({
++      discriminator: 'accountList', interactionId: 'legacy-id', accounts: [accountA],
++    }).success).toBe(true)
++    expect(AccountListMessage.safeParse({ discriminator: 'accountList', accounts: [] }).success).toBe(true)
++  })
++
++  it.each([
++    { discriminator: 'accountList' },
++    { discriminator: 'accountList', accounts: [{ ...accountA, address: 1 }] },
++    { discriminator: 'accountList', accounts: [{ ...accountA, label: null }] },
++    { discriminator: 'accountList', accounts: [{ ...accountA, appearanceId: '1' }] },
++    { discriminator: 'accountList', accounts: [], interactionId: 123 },
++    { discriminator: 'transaction', accounts: [] },
++  ])('rejects malformed or unrelated messages: %j', (message) => {
++    expect(AccountListMessage.safeParse(message).success).toBe(false)
++  })
++
++  it('still requires interactionId for Ledger transaction requests', () => {
++    expect(LedgerSignTransactionRequestSchema.shape.interactionId.safeParse(undefined).success).toBe(false)
++  })
++})
++
++describe('Firefox multi-wallet account persistence', () => {
++  beforeEach(() => {
++    storage.connections = {}
++    let tail: Promise<unknown> = Promise.resolve()
++    vi.stubGlobal('navigator', {
++      locks: {
++        request: (_name: string, operation: () => Promise<unknown>) => {
++          const result = tail.then(operation)
++          tail = result.catch(() => undefined)
++          return result
++        },
++      },
++    })
++  })
++  afterEach(() => vi.unstubAllGlobals())
++
++  it('preserves independent wallets, concurrent rename and account updates', async () => {
++    const client = ConnectionsClient({})
++    const linked = await Promise.all([
++      client.addOrUpdate('aa', { discriminator: 'linkClient', publicKey: 'wallet-a' }),
++      client.addOrUpdate('bb', { discriminator: 'linkClient', publicKey: 'wallet-b' }),
++    ])
++    expect(linked.every(result => result.isOk())).toBe(true)
++    const snapshot = ConnectionsClient({})
++    const updates = await Promise.all([
++      snapshot.updateAccounts('wallet-a', [accountA, accountB]),
++      snapshot.updateName('My Wallet', 'wallet-a'),
++      snapshot.updateAccounts('wallet-b', [accountC]),
++    ])
++    expect(updates.every(result => result?.isOk())).toBe(true)
++    expect(storage.connections['wallet-a'].accounts).toEqual([accountA, accountB])
++    expect(storage.connections['wallet-a'].walletName).toBe('My Wallet')
++    expect(storage.connections['wallet-b'].accounts).toEqual([accountC])
++    const relink = await client.addOrUpdate('cc', { discriminator: 'linkClient', publicKey: 'wallet-a' })
++    expect(relink.isOk() && relink.value.isKnownConnection).toBe(true)
++    expect(storage.connections['wallet-a'].accounts).toEqual([accountA, accountB])
++    expect(Object.keys(storage.connections)).toHaveLength(2)
++    await client.remove('wallet-a')
++    expect((await client.updateAccounts('wallet-a', [accountA]))?.isErr()).toBe(true)
++    expect(Object.keys(storage.connections)).toEqual(['wallet-b'])
++  })
++})
