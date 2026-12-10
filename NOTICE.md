@@ -56,6 +56,10 @@ Upstream material remains subject to its original copyright and attribution noti
 - `src/firefox/transport.ts`
 - `src/firefox/webrtc-build.ts`
 - `src/firefox/webrtc.spec.ts`
+- `src/firefox/wrong-network-window.ts`
+- `src/firefox/wrong-network.css`
+- `src/firefox/wrong-network.html`
+- `src/firefox/wrong-network.ts`
 - `src/ledger/schemas.ts`
 - `src/options/index.ts`
 - `src/options/options.tsx`

@@ -11,6 +11,7 @@ required = [
     "LICENSE",
     manifest["background"]["page"],
     "src/pairing/index.html",
+    "src/firefox/wrong-network.html",
     manifest["browser_action"]["default_popup"],
     manifest["options_ui"]["page"],
     *manifest["icons"].values(),
