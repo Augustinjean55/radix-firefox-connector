@@ -3172,11 +3172,12 @@ diff --git a/src/firefox/stokenet.ts b/src/firefox/stokenet.ts
 new file mode 100644
 --- /dev/null
 +++ b/src/firefox/stokenet.ts
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,112 @@
 +import type { Message } from 'chrome/messages/_types'
 +import { safeParse } from 'valibot'
 +import {
-+  ExtenstionInteractionOptionalOrigin,
++  WalletInteractionExtensionInteractionOptionalOrigin,
++  CancelWalletInteractionExtensionInteractionOptionalOrigin,
 +  WalletInteractionWithOptionalOrigin,
 +} from 'chrome/dapp/schemas'
 +
@@ -3194,16 +3195,14 @@ new file mode 100644
 +      break
 +    case 'walletInteraction':
 +      if (
-+        safeParse(ExtenstionInteractionOptionalOrigin, message.interaction).success &&
-+        message.interaction.discriminator === 'walletInteraction' &&
++        safeParse(WalletInteractionExtensionInteractionOptionalOrigin, message.interaction).success &&
 +        message.interaction.interactionId === message.interaction.interaction?.interactionId &&
 +        message.interaction.interaction.metadata.origin === origin
 +      ) return message.interaction.interaction.metadata.networkId
 +      break
 +    case 'cancelWalletInteraction':
 +      if (
-+        safeParse(ExtenstionInteractionOptionalOrigin, message.interaction).success &&
-+        message.interaction.discriminator === 'cancelWalletInteraction' &&
++        safeParse(CancelWalletInteractionExtensionInteractionOptionalOrigin, message.interaction).success &&
 +        message.interaction.metadata.origin === origin
 +      ) return message.interaction.metadata.networkId
 +      break
