@@ -2,6 +2,7 @@
 
 ## 0.1.19 — 2026-12-10
 
+- Introduced a separate unsupported-network warning window (subsequently reverted by maintainer request).
 - Automated Stokenet test release from [source e7bf76d](https://github.com/Augustinjean55/radix-firefox-connector/commit/e7bf76d3c966fea3119a1499f0c516478436bb69).
 - [Successful build](https://github.com/Augustinjean55/radix-firefox-connector/actions/runs/48546092865).
 

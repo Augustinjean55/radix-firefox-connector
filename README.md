@@ -16,7 +16,6 @@ An independent Firefox desktop port of the Radix Wallet Connector, using the exi
 - Mobile wallet account-list compatibility (Android and iOS message formats), with separate per-wallet storage.
 - Firefox-specific background communication and WebRTC compatibility.
 - Stokenet account requests and transaction interactions.
-- Visible Wrong Network warning for unsupported dApp networks; Mainnet remains blocked.
 - Desktop notifications and a dedicated connector window.
 
 Mainnet and direct Ledger support are intentionally disabled. Live interoperability is still being validated; this is not a production wallet extension.

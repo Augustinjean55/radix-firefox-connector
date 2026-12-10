@@ -88,26 +88,16 @@ def main():
                                  return window.replies.find(reply => reply.eventType === 'extensionStatus');""")
 
                 assert wait_for(status)["isWalletLinked"] is False
-                original = wd("/window")
                 js("""window.askConnector({
                       interactionId: crypto.randomUUID(),
                       metadata: { origin: location.origin, networkId: 1, version: 2,
                                   dAppDefinitionAddress: 'account_rdx1test' },
-                      items: { discriminator: 'transaction',
-                               send: { transactionManifest: 'DROP_ALL_PROOFS;', version: 1 } }
+                      items: { discriminator: 'unauthorizedRequest' }
                     });""")
                 assert wait_for(lambda: js("""return window.replies.find(
                     reply => reply.discriminator === 'failure');"""))["error"] == "wrongNetwork"
 
-                warning = wait_for(lambda: next((handle for handle in wd("/window/handles")
-                                                 if handle != original), None))
-                wd("/window", {"handle": warning})
-                wait_for(lambda: js("return document.getElementById('requested')?.innerText === 'Mainnet';"))
-                assert "Wrong Network" in js("return document.body.innerText;")
-                assert "Stokenet" in js("return document.body.innerText;")
-                js("document.getElementById('confirm').click();")
-                wait_for(lambda: warning not in wd("/window/handles"))
-                wd("/window", {"handle": original})
+                original = wd("/window")
                 js("""window.stokenetInteraction = {
                       interactionId: crypto.randomUUID(),
                       metadata: { origin: location.origin, networkId: 2, version: 2,

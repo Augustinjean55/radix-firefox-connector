@@ -1018,204 +1018,19 @@ index a167c5d..727b7d8 100644
  
    return { sendMessageToDapp }
 diff --git a/src/chrome/content-script/content-script.ts b/src/chrome/content-script/content-script.ts
+index 8a83f24..8e5bbbe 100644
 --- a/src/chrome/content-script/content-script.ts
 +++ b/src/chrome/content-script/content-script.ts
-@@ -1,130 +1,175 @@
--import { ChromeDAppClient } from '../dapp/dapp-client'
--import { ContentScriptMessageHandler } from './message-handler'
--import { createMessage } from '../messages/create-message'
--import { MessageClient } from '../messages/message-client'
--import { ConfirmationMessageError, Message } from '../messages/_types'
--import { err, errAsync, okAsync, ResultAsync } from 'neverthrow'
--import { logger } from 'utils/logger'
--import { dAppEvent, MessageLifeCycleEvent } from 'chrome/dapp/_types'
--import { sendMessage } from 'chrome/helpers/send-message'
--import { hasConnections } from 'chrome/helpers/get-connections'
--import {
--  ExtensionInteraction,
--  WalletInteraction,
--} from '@radixdlt/radix-dapp-toolkit'
--import {
--  addOriginToCancelInteraction,
--  addOriginToWalletInteraction,
--} from 'chrome/helpers/add-origin-to-wallet-interaction'
--import { handleInboundMessage } from './handleInboundMessage'
--import { handleOutboundMessage } from './handleOutboundMessage'
--
--const appLogger = logger.getSubLogger({ name: 'content-script' })
--
--const chromeDAppClient = ChromeDAppClient(appLogger)
--
--window.addEventListener(dAppEvent.send, handleInboundMessage)
--chrome.runtime.onMessage.addListener(handleOutboundMessage)
--
--const sendMessageToDapp = (
--  message: Record<string, any>,
--): ResultAsync<undefined, ConfirmationMessageError['error']> => {
--  const result = chromeDAppClient.sendMessage(message)
--
--  return result.isErr()
--    ? errAsync({ reason: 'unableToSendMessageToDapp' })
--    : okAsync(undefined)
--}
--
--const sendMessageEventToDapp = (
--  data: { interactionId: string; metadata: { origin: string } },
--  eventType: MessageLifeCycleEvent,
--): ResultAsync<undefined, ConfirmationMessageError['error']> => {
--  if (window.location.origin !== data.metadata.origin) return okAsync(undefined)
--
--  const result = chromeDAppClient.sendMessageEvent(
--    data.interactionId,
--    eventType,
--  )
--  return result.isErr()
--    ? errAsync({ reason: 'unableToSendMessageEventToDapp' })
--    : okAsync(undefined)
--}
--
--const messageHandler = MessageClient(
--  ContentScriptMessageHandler({
--    sendMessageToDapp,
--    sendMessageEventToDapp,
--    logger,
--  }),
--  'contentScript',
--  { logger: appLogger },
--)
--
--const handleWalletInteraction = (walletInteraction: WalletInteraction) =>
--  sendMessage(createMessage.dAppRequest('contentScript', walletInteraction))
--
--const handleExtensionInteraction = (
--  extensionInteraction: ExtensionInteraction,
--) => {
--  switch (extensionInteraction.discriminator) {
--    // handled by background router
--    case 'openPopup':
--    case 'extensionStatus':
--      return okAsync(undefined)
--
--    case 'cancelWalletInteraction':
--      return sendMessage(
--        createMessage.cancelWalletInteraction(
--          addOriginToCancelInteraction(extensionInteraction),
--        ),
--      )
--
--    case 'walletInteraction':
--      return sendMessage(
--        createMessage.walletInteraction({
--          ...extensionInteraction,
--          interaction: addOriginToWalletInteraction(
--            extensionInteraction.interaction,
--          ),
--        }),
--      )
--
--    default:
--      return err({
--        reason: 'InvalidExtensionRequest',
--        interaction: extensionInteraction,
--      })
--  }
--}
--
--// incoming messages from dApps
--chromeDAppClient.messageListener(
--  (p) =>
--    handleWalletInteraction(p).mapErr((e) => {
--      appLogger.error('handleWalletInteraction', e)
--    }),
--  (p) =>
--    handleExtensionInteraction(p).mapErr((e) => {
--      appLogger.error('handleExtensionInteraction', e)
--    }),
--)
--
--// incoming messages from extension
--chrome.runtime.onMessage.addListener((message: Message) => {
--  messageHandler.onMessage(message)
--})
--
--chrome.storage.onChanged.addListener(
--  (changes: { [key: string]: chrome.storage.StorageChange }, area: string) => {
--    if (changes['connections'] && area === 'local') {
--      hasConnections().map((hasConnections) => {
--        sendMessageToDapp(createMessage.extensionStatus(hasConnections))
--      })
--    }
--  },
--)
--
--hasConnections().map((hasConnections) => {
--  sendMessageToDapp(createMessage.extensionStatus(hasConnections))
--})
+@@ -1,3 +1,5 @@
 +import { isFirefoxConnector } from 'firefox/platform'
-+import { getDappNetworkId } from 'firefox/stokenet'
-+import { ChromeDAppClient } from '../dapp/dapp-client'
-+import { ContentScriptMessageHandler } from './message-handler'
-+import { createMessage } from '../messages/create-message'
-+import { MessageClient } from '../messages/message-client'
-+import { ConfirmationMessageError, Message } from '../messages/_types'
-+import { err, errAsync, okAsync, ResultAsync } from 'neverthrow'
-+import { logger } from 'utils/logger'
-+import { dAppEvent, MessageLifeCycleEvent } from 'chrome/dapp/_types'
-+import { sendMessage } from 'chrome/helpers/send-message'
-+import { hasConnections } from 'chrome/helpers/get-connections'
-+import {
-+  ExtensionInteraction,
-+  WalletInteraction,
-+} from '@radixdlt/radix-dapp-toolkit'
-+import {
-+  addOriginToCancelInteraction,
-+  addOriginToWalletInteraction,
-+} from 'chrome/helpers/add-origin-to-wallet-interaction'
-+import { handleInboundMessage } from './handleInboundMessage'
-+import { handleOutboundMessage } from './handleOutboundMessage'
-+
-+const appLogger = logger.getSubLogger({ name: 'content-script' })
-+
-+const chromeDAppClient = ChromeDAppClient(appLogger)
-+
-+window.addEventListener(dAppEvent.send, handleInboundMessage)
-+chrome.runtime.onMessage.addListener(handleOutboundMessage)
-+
-+const sendMessageToDapp = (
-+  message: Record<string, any>,
-+): ResultAsync<undefined, ConfirmationMessageError['error']> => {
-+  const result = chromeDAppClient.sendMessage(message)
-+
-+  return result.isErr()
-+    ? errAsync({ reason: 'unableToSendMessageToDapp' })
-+    : okAsync(undefined)
-+}
-+
-+const sendMessageEventToDapp = (
-+  data: { interactionId: string; metadata: { origin: string } },
-+  eventType: MessageLifeCycleEvent,
-+): ResultAsync<undefined, ConfirmationMessageError['error']> => {
-+  if (window.location.origin !== data.metadata.origin) return okAsync(undefined)
-+
-+  const result = chromeDAppClient.sendMessageEvent(
-+    data.interactionId,
-+    eventType,
-+  )
-+  return result.isErr()
-+    ? errAsync({ reason: 'unableToSendMessageEventToDapp' })
-+    : okAsync(undefined)
-+}
-+
-+const messageHandler = MessageClient(
-+  ContentScriptMessageHandler({
-+    sendMessageToDapp,
-+    sendMessageEventToDapp,
-+    logger,
-+  }),
-+  'contentScript',
-+  { logger: appLogger },
-+)
-+
++import { validateDappMessage } from 'firefox/stokenet'
+ import { ChromeDAppClient } from '../dapp/dapp-client'
+ import { ContentScriptMessageHandler } from './message-handler'
+ import { createMessage } from '../messages/create-message'
+@@ -61,8 +63,48 @@ const messageHandler = MessageClient(
+   { logger: appLogger },
+ )
+ 
 +const forwardWalletMessage = (message: Message, interactionId: string) => {
 +  const fail = (error: string, message: string) =>
 +    sendMessageToDapp({
@@ -1225,16 +1040,15 @@ diff --git a/src/chrome/content-script/content-script.ts b/src/chrome/content-sc
 +      message,
 +    })
 +  if (!isFirefoxConnector) return sendMessage(message)
-+  if (getDappNetworkId(message, window.location.origin) === undefined) {
-+    return fail('invalidRequest', 'The connector rejected this wallet interaction.')
++  if (!validateDappMessage(message, window.location.origin)) {
++    return fail(
++      'wrongNetwork',
++      'Radix Firefox Connector only accepts valid Stokenet wallet interactions.',
++    )
 +  }
-+  // Forward valid wrong-network requests only to the trusted background for
-+  // rejection and a visible extension-owned warning. Never route to the wallet.
 +  return sendMessage(message)
 +    .map((result) => {
-+      if (result?.error === 'wrongNetwork') {
-+        fail('wrongNetwork', 'This version of the Radix Firefox Connector only supports Stokenet. Switch your dApp to Stokenet and try again.')
-+      } else if (result?.error === 'walletNotLinked') {
++      if (result?.error === 'walletNotLinked') {
 +        fail(
 +          'walletNotLinked',
 +          'Link a Stokenet wallet in Radix Firefox Connector and retry.',
@@ -1254,79 +1068,40 @@ diff --git a/src/chrome/content-script/content-script.ts b/src/chrome/content-sc
 +    })
 +}
 +
-+const handleWalletInteraction = (walletInteraction: WalletInteraction) =>
+ const handleWalletInteraction = (walletInteraction: WalletInteraction) =>
+-  sendMessage(createMessage.dAppRequest('contentScript', walletInteraction))
 +  forwardWalletMessage(
 +    createMessage.dAppRequest('contentScript', walletInteraction),
 +    walletInteraction.interactionId,
 +  )
-+
-+const handleExtensionInteraction = (
-+  extensionInteraction: ExtensionInteraction,
-+) => {
-+  switch (extensionInteraction.discriminator) {
-+    // handled by background router
-+    case 'openPopup':
-+    case 'extensionStatus':
-+      return okAsync(undefined)
-+
-+    case 'cancelWalletInteraction':
+ 
+ const handleExtensionInteraction = (
+   extensionInteraction: ExtensionInteraction,
+@@ -74,20 +116,22 @@ const handleExtensionInteraction = (
+       return okAsync(undefined)
+ 
+     case 'cancelWalletInteraction':
+-      return sendMessage(
 +      return forwardWalletMessage(
-+        createMessage.cancelWalletInteraction(
-+          addOriginToCancelInteraction(extensionInteraction),
-+        ),
+         createMessage.cancelWalletInteraction(
+           addOriginToCancelInteraction(extensionInteraction),
+         ),
 +        extensionInteraction.interactionId,
-+      )
-+
-+    case 'walletInteraction':
+       )
+ 
+     case 'walletInteraction':
+-      return sendMessage(
 +      return forwardWalletMessage(
-+        createMessage.walletInteraction({
-+          ...extensionInteraction,
-+          interaction: addOriginToWalletInteraction(
-+            extensionInteraction.interaction,
-+          ),
-+        }),
+         createMessage.walletInteraction({
+           ...extensionInteraction,
+           interaction: addOriginToWalletInteraction(
+             extensionInteraction.interaction,
+           ),
+         }),
 +        extensionInteraction.interactionId,
-+      )
-+
-+    default:
-+      return err({
-+        reason: 'InvalidExtensionRequest',
-+        interaction: extensionInteraction,
-+      })
-+  }
-+}
-+
-+// incoming messages from dApps
-+chromeDAppClient.messageListener(
-+  (p) =>
-+    handleWalletInteraction(p).mapErr((e) => {
-+      appLogger.error('handleWalletInteraction', e)
-+    }),
-+  (p) =>
-+    handleExtensionInteraction(p).mapErr((e) => {
-+      appLogger.error('handleExtensionInteraction', e)
-+    }),
-+)
-+
-+// incoming messages from extension
-+chrome.runtime.onMessage.addListener((message: Message) => {
-+  messageHandler.onMessage(message)
-+})
-+
-+chrome.storage.onChanged.addListener(
-+  (changes: { [key: string]: chrome.storage.StorageChange }, area: string) => {
-+    if (changes['connections'] && area === 'local') {
-+      hasConnections().map((hasConnections) => {
-+        sendMessageToDapp(createMessage.extensionStatus(hasConnections))
-+      })
-+    }
-+  },
-+)
-+
-+hasConnections().map((hasConnections) => {
-+  sendMessageToDapp(createMessage.extensionStatus(hasConnections))
-+})
-
+       )
+ 
+     default:
 diff --git a/src/chrome/content-script/handleInboundMessage.ts b/src/chrome/content-script/handleInboundMessage.ts
 index 19fab7b..ad787aa 100644
 --- a/src/chrome/content-script/handleInboundMessage.ts
@@ -2635,9 +2410,10 @@ index 0000000..60b73fd
 +</html>
 diff --git a/src/firefox/background.ts b/src/firefox/background.ts
 new file mode 100644
+index 0000000..9fb346e
 --- /dev/null
 +++ b/src/firefox/background.ts
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,125 @@
 +import { createMessage } from 'chrome/messages/create-message'
 +import type { Message } from 'chrome/messages/_types'
 +import { getConnections, hasConnections } from 'chrome/helpers/get-connections'
@@ -2647,8 +2423,7 @@ new file mode 100644
 +import { openParingPopup } from 'chrome/helpers/open-pairing-popup'
 +import { startConnectionEngine } from 'chrome/offscreen/offscreen'
 +import { deliverLocally, enableLocalTransport } from './transport'
-+import { InteractionRegistry, getDappNetworkId, isNetworkWarningRequest, stokenetNetworkId } from './stokenet'
-+import { showWrongNetwork } from './wrong-network-window'
++import { InteractionRegistry, validateDappMessage } from './stokenet'
 +import { webExtension } from './platform'
 +
 +enableLocalTransport()
@@ -2736,16 +2511,8 @@ new file mode 100644
 +    return
 +  }
 +
-+  const networkId = getDappNetworkId(message as Message, url.origin)
-+  if (networkId === undefined) {
-+    reply({ accepted: false, error: 'invalidRequest' })
-+    return
-+  }
-+  if (networkId !== stokenetNetworkId) {
-+    // Reject before the replay registry or any wallet/transaction routing.
-+    reply({ accepted: false, error: 'wrongNetwork' })
-+    if (sender.tab.active && isNetworkWarningRequest(message as Message))
-+      void showWrongNetwork(networkId).catch(() => undefined)
++  if (!validateDappMessage(message as Message, url.origin)) {
++    reply({ accepted: false })
 +    return
 +  }
 +
@@ -2772,7 +2539,6 @@ new file mode 100644
 +    .catch(() => reply({ accepted: false }))
 +  return true
 +})
-
 diff --git a/src/firefox/internal-transport.d.mts b/src/firefox/internal-transport.d.mts
 new file mode 100644
 index 0000000..abb463b
@@ -2878,9 +2644,10 @@ index 0000000..dc81967
 +  )
 diff --git a/src/firefox/stokenet.spec.ts b/src/firefox/stokenet.spec.ts
 new file mode 100644
+index 0000000..e9fb37a
 --- /dev/null
 +++ b/src/firefox/stokenet.spec.ts
-@@ -0,0 +1,286 @@
+@@ -0,0 +1,266 @@
 +import { defaultConnectionConfig, getConnectionConfig } from 'config'
 +import { defaultConnectorExtensionOptions } from 'options'
 +import { z } from 'zod'
@@ -2896,7 +2663,7 @@ new file mode 100644
 +import { MessagesRouter } from 'chrome/offscreen/wallet-connection/messages-router'
 +import { WalletConnectionMessageHandler } from 'chrome/offscreen/wallet-connection/message-handler'
 +import { SessionRouter } from 'chrome/offscreen/session-router'
-+import { InteractionRegistry, validateDappMessage, getDappNetworkId, isNetworkWarningRequest } from './stokenet'
++import { InteractionRegistry, validateDappMessage } from './stokenet'
 +
 +vi.mock('firefox/platform', () => ({
 +  isFirefoxConnector: true,
@@ -2984,26 +2751,6 @@ new file mode 100644
 +        origin,
 +      ),
 +    ).toBe(false)
-+  })
-+
-+  it('classifies genuine wrong-network requests without allowing wallet routing', () => {
-+    const mainnet = createMessage.walletInteraction({
-+      ...request.interaction,
-+      interaction: { ...walletInteraction, metadata: { ...interaction.metadata, networkId: 1 } },
-+    })
-+    expect(getDappNetworkId(mainnet, origin)).toBe(1)
-+    expect(validateDappMessage(mainnet, origin)).toBe(false)
-+    expect(isNetworkWarningRequest(mainnet)).toBe(true)
-+    expect(getDappNetworkId(mainnet, 'https://other.example')).toBeUndefined()
-+    expect(getDappNetworkId(createMessage.walletInteraction({
-+      ...mainnet.interaction, interactionId: 'mismatched-id',
-+    }), origin)).toBeUndefined()
-+    const cancellation = createMessage.cancelWalletInteraction({
-+      discriminator: 'cancelWalletInteraction', interactionId: interaction.interactionId,
-+      metadata: { ...interaction.metadata, networkId: 1 },
-+    })
-+    expect(getDappNetworkId(cancellation, origin)).toBe(1)
-+    expect(isNetworkWarningRequest(cancellation)).toBe(false)
 +  })
 +
 +  it('preserves Radix account authorization and challenge proof wire shapes', () => {
@@ -3167,57 +2914,49 @@ new file mode 100644
 +    )
 +  })
 +})
-
 diff --git a/src/firefox/stokenet.ts b/src/firefox/stokenet.ts
 new file mode 100644
+index 0000000..f03b6e5
 --- /dev/null
 +++ b/src/firefox/stokenet.ts
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,104 @@
 +import type { Message } from 'chrome/messages/_types'
 +import { safeParse } from 'valibot'
 +import {
-+  WalletInteractionExtensionInteractionOptionalOrigin,
-+  CancelWalletInteractionExtensionInteractionOptionalOrigin,
++  ExtenstionInteractionOptionalOrigin,
 +  WalletInteractionWithOptionalOrigin,
 +} from 'chrome/dapp/schemas'
 +
 +export const stokenetNetworkId = 2
 +
-+// A network mismatch is only reported for structurally valid, origin-bound
-+// messages. Malformed or spoofed requests must not open warning windows.
-+export const getDappNetworkId = (message: Message, origin: string): number | undefined => {
++export const validateDappMessage = (message: Message, origin: string) => {
 +  switch (message.discriminator) {
 +    case 'dAppRequest':
-+      if (
++      return (
 +        safeParse(WalletInteractionWithOptionalOrigin, message.data).success &&
-+        message.data.metadata.origin === origin
-+      ) return message.data.metadata.networkId
-+      break
++        message.data.metadata.origin === origin &&
++        message.data.metadata.networkId === stokenetNetworkId
++      )
 +    case 'walletInteraction':
-+      if (
-+        safeParse(WalletInteractionExtensionInteractionOptionalOrigin, message.interaction).success &&
-+        message.interaction.interactionId === message.interaction.interaction?.interactionId &&
-+        message.interaction.interaction.metadata.origin === origin
-+      ) return message.interaction.interaction.metadata.networkId
-+      break
++      return (
++        safeParse(ExtenstionInteractionOptionalOrigin, message.interaction)
++          .success &&
++        message.interaction.interactionId ===
++          message.interaction.interaction?.interactionId &&
++        message.interaction.interaction.metadata.origin === origin &&
++        message.interaction.interaction.metadata.networkId === stokenetNetworkId
++      )
 +    case 'cancelWalletInteraction':
-+      if (
-+        safeParse(CancelWalletInteractionExtensionInteractionOptionalOrigin, message.interaction).success &&
-+        message.interaction.metadata.origin === origin
-+      ) return message.interaction.metadata.networkId
-+      break
++      return (
++        safeParse(ExtenstionInteractionOptionalOrigin, message.interaction)
++          .success &&
++        message.interaction.metadata.origin === origin &&
++        message.interaction.metadata.networkId === stokenetNetworkId
++      )
++    default:
++      return false
 +  }
-+  return undefined
 +}
-+
-+export const validateDappMessage = (message: Message, origin: string) =>
-+  getDappNetworkId(message, origin) === stokenetNetworkId
-+
-+export const isNetworkWarningRequest = (message: Message) =>
-+  (message.discriminator === 'dAppRequest' &&
-+    message.data.items.discriminator !== 'cancelRequest') ||
-+  (message.discriminator === 'walletInteraction' &&
-+    message.interaction.interaction.items.discriminator !== 'cancelRequest')
 +
 +// A cancellation may only affect an interaction from the same tab, origin
 +// and session. Keep completed IDs for the lifetime of the background page.
@@ -3285,7 +3024,6 @@ new file mode 100644
 +    }
 +  }
 +}
-
 diff --git a/src/firefox/transport.ts b/src/firefox/transport.ts
 new file mode 100644
 index 0000000..1faea2e
@@ -4446,9 +4184,10 @@ index cfc3b25..2b1a108 100644
        reportsDirectory: './coverage',
 diff --git a/vite.firefox.config.ts b/vite.firefox.config.ts
 new file mode 100644
+index 0000000..ee425c3
 --- /dev/null
 +++ b/vite.firefox.config.ts
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,76 @@
 +import { firefoxWebRtcCompatibility } from './src/firefox/webrtc-build'
 +import { readFileSync, writeFileSync } from 'node:fs'
 +import { relative } from 'node:path'
@@ -4518,7 +4257,6 @@ new file mode 100644
 +            input: {
 +              background: 'src/firefox/background.html',
 +              launcher: 'src/firefox/launcher.html',
-+              wrongNetwork: 'src/firefox/wrong-network.html',
 +              pairing: 'src/pairing/index.html',
 +              options: 'src/options/index.html',
 +            },
@@ -5192,108 +4930,3 @@ new file mode 100644
 +    expect(Object.keys(storage.connections)).toEqual(['wallet-b'])
 +  })
 +})
-
-diff --git a/src/firefox/wrong-network-window.ts b/src/firefox/wrong-network-window.ts
-new file mode 100644
---- /dev/null
-+++ b/src/firefox/wrong-network-window.ts
-@@ -0,0 +1,29 @@
-+import { webExtension } from './platform'
-+
-+// One extension-owned warning at a time; a hostile page must not be able to
-+// create unbounded windows. Each rejected request still gets wrongNetwork.
-+let opening: Promise<void> | undefined
-+let lastWarning = -Infinity
-+const cooldownMs = 3000
-+
-+export const showWrongNetwork = (networkId: number): Promise<void> => {
-+  if (!Number.isSafeInteger(networkId) || networkId === 2) return Promise.resolve()
-+  if (opening) return opening
-+  const now = Date.now()
-+  if (now - lastWarning < cooldownMs) return Promise.resolve()
-+  lastWarning = now
-+  opening = (async () => {
-+    const base = webExtension.runtime.getURL('src/firefox/wrong-network.html')
-+    const url = base + '?network=' + encodeURIComponent(String(networkId))
-+    const windows = await webExtension.windows.getAll({ populate: true, windowTypes: ['popup'] })
-+    for (const window of windows) {
-+      const tab = window.tabs?.find(tab => tab.url?.split('?')[0] === base)
-+      if (window.id === undefined || tab?.id === undefined) continue
-+      if (tab.url !== url) await webExtension.tabs.update(tab.id, { url, active: true })
-+      await webExtension.windows.update(window.id, { focused: true })
-+      return
-+    }
-+    await webExtension.windows.create({ url, type: 'popup', focused: true, width: 400, height: 470 })
-+  })().finally(() => { opening = undefined })
-+  return opening
-+}
-
-
-diff --git a/src/firefox/wrong-network.html b/src/firefox/wrong-network.html
-new file mode 100644
---- /dev/null
-+++ b/src/firefox/wrong-network.html
-@@ -0,0 +1,24 @@
-+<!doctype html>
-+<html lang="en">
-+  <head>
-+    <meta charset="utf-8" />
-+    <meta name="viewport" content="width=device-width, initial-scale=1" />
-+    <title>Radix Wallet Connector — Wrong Network</title>
-+  </head>
-+  <body>
-+    <main aria-labelledby="heading">
-+      <div class="warning" aria-hidden="true">
-+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.8 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg>
-+      </div>
-+      <h1 id="heading">Wrong Network</h1>
-+      <p>This version of the Radix Firefox Connector only supports Stokenet.</p>
-+      <dl>
-+        <div><dt>Requested network</dt><dd id="requested">Unsupported network</dd></div>
-+        <div><dt>Supported network</dt><dd class="supported">Stokenet</dd></div>
-+      </dl>
-+      <p class="hint">Please switch your dApp to Stokenet and try again.</p>
-+      <button id="confirm" type="button" autofocus>OK</button>
-+    </main>
-+    <script type="module" src="./wrong-network.ts"></script>
-+  </body>
-+</html>
-
-
-diff --git a/src/firefox/wrong-network.ts b/src/firefox/wrong-network.ts
-new file mode 100644
---- /dev/null
-+++ b/src/firefox/wrong-network.ts
-@@ -0,0 +1,10 @@
-+import '../../fonts.css'
-+import './wrong-network.css'
-+
-+const network = new URLSearchParams(location.search).get('network')
-+const requested = document.getElementById('requested')!
-+if (network === '1') requested.textContent = 'Mainnet'
-+else if (network && /^-?\d{1,16}$/.test(network))
-+  requested.textContent = 'Network ' + network
-+
-+document.getElementById('confirm')!.addEventListener('click', () => window.close())
-
-
-diff --git a/src/firefox/wrong-network.css b/src/firefox/wrong-network.css
-new file mode 100644
---- /dev/null
-+++ b/src/firefox/wrong-network.css
-@@ -0,0 +1,14 @@
-+* { box-sizing: border-box; }
-+html { min-height: 100%; background: #10216d url('../pairing/assets/popup-bg-gradient.svg') center / cover no-repeat; }
-+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 18px; font-family: 'IBM Plex Sans', Arial, sans-serif; color: #003057; }
-+main { width: 100%; max-width: 360px; border-radius: 16px; background: white; padding: 24px 20px; box-shadow: 0 4px 12px #0003; text-align: center; }
-+.warning { color: #bc760c; display: flex; justify-content: center; }
-+h1 { font-size: 23px; margin: 10px 0; }
-+p { font-size: 15px; line-height: 1.4; margin: 8px 0; }
-+dl { border-top: 1px solid #e2e5ed; border-bottom: 1px solid #e2e5ed; padding: 14px 0; margin: 20px 0 14px; display: grid; gap: 12px; }
-+dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; text-align: left; font-size: 14px; }
-+dt { color: #526175; } dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-+.supported { color: #147550; }
-+.hint { font-size: 14px; }
-+button { margin-top: 16px; width: 100%; border: 0; border-radius: 12px; padding: 12px; color: #fff; background: #1033c9; font: inherit; font-weight: 600; cursor: pointer; }
-+button:focus-visible { outline: 3px solid #003057; outline-offset: 3px; }
-
